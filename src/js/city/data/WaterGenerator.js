@@ -48,6 +48,7 @@ export function createRiver({ mapHeight, mapWidth }) {
  
   let bridges = [];
   let riverEntities = [];
+  let prevAngles = [];
 
   let midPoint = mapWidth / 2;
 
@@ -78,7 +79,7 @@ export function createRiver({ mapHeight, mapWidth }) {
     let acc = Math.random() * 2 - 1;
 
     xChange += acc + inertia;
-
+    
     let width = DEFAULT_RIVER_WIDTH;
 
     const diagonalWidth = Math.sqrt(
@@ -96,20 +97,27 @@ export function createRiver({ mapHeight, mapWidth }) {
         }
       }
     }
+ 
+    let bridgeAngle = -1 * Math.acos(5 / diagonalWidth);
+    if (xChange < 0) {
+      bridgeAngle = -1 * bridgeAngle;
+    }
+    prevAngles.push(bridgeAngle);
 
     if (createBridge) {
-      let bridgeAngle = -1 * Math.acos(5 / diagonalWidth);
-      if (xChange < 0) {
-        bridgeAngle = -1 * bridgeAngle;
-      }
-
+  
       const bridgeConfig = {
         angle: bridgeAngle,
-        length: 100,
+        length: 120,
         width: 20,
         xPos: xPos,
         yPos: yPos,
       };
+      const bridgeYSize = Math.sin(bridgeAngle)*100;
+      if(yPos > bridgeYSize){
+        const prevAngle = prevAngles[Math.floor(yPos/Y_CHANGE)];
+      }
+
       const bridge = generateBridgeEntity(bridgeConfig);
       bridges.push(bridge);
       riverEntities.push(bridge);
