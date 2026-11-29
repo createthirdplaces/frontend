@@ -23,7 +23,6 @@ export class Entity {
   #xPos;
   #yPos;
 
-  
   constructor({
     collisionDetector,
     displayConfig,
@@ -57,7 +56,7 @@ export class Entity {
     this.#runPid = setInterval(() => {
       try {
         const newLoc = this.#moveUpdater.update({
-          entityType: this.#entityType, 
+          entityType: this.#entityType,
           id: this.#id,
           collisionDetector: this.#collisionDetector,
           radius: this.#radius,
@@ -89,29 +88,24 @@ export class Entity {
 
   //Defaults to display config for now, since that represents the physical
   //entity.
-  getBoundingPolygon(){
-
-    if(this.#displayConfig.shapeType === "polygon"){
+  getBoundingPolygon() {
+    if (this.#displayConfig.shapeType === "polygon") {
       const curPoints = [];
 
       const points = this.#displayConfig.points;
-      for(let i=0;i<points.length;i++){
-        
+      for (let i = 0; i < points.length; i++) {
         curPoints.push({
-          xPos:points[i].xPos + this.#xPos,
-          yPos:points[i].yPos + this.#yPos
-        })
+          xPos: points[i].xPos + this.#xPos,
+          yPos: points[i].yPos + this.#yPos,
+        });
       }
       return curPoints;
-    }
-    else {
-
+    } else {
       errorHandler.handleError({
         errorData: newError(),
         intervalPid: this.#runPid,
-        message: `Bounding polygon not supported for entity`
-      })
-      
+        message: `Bounding polygon not supported for entity`,
+      });
     }
   }
 }

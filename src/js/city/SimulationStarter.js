@@ -46,7 +46,7 @@ export function startSimulation() {
 
     entities.push(
       new Entity({
-        collisionDetector: createCollisionDetector({ radius: 5 }),
+        collisionDetector: createCollisionDetector({ radius: 4 }),
         displayConfig: config,
         entityType: PERSON_ENTITY,
         errorHandler: errorHandler,

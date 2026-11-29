@@ -6,7 +6,7 @@ class RandomUpdater {
   static velocityX = new Map();
   static velocityY = new Map();
 
-  update({ xPos, yPos, id, collisionDetector, radius,entityType }) {
+  update({ xPos, yPos, id, collisionDetector, radius, entityType }) {
     if (!RandomUpdater.velocityX.has(id)) {
       RandomUpdater.velocityX.set(id, Math.random() * 20 - 10);
       RandomUpdater.velocityY.set(id, Math.random() * 20 - 10);
@@ -66,17 +66,66 @@ class RandomUpdater {
       xPos: newX,
       yPos: newY,
     };
-    if (collisionDetector.hasCollision(collisionConfig) === false) {
-      collisionDetector.updateCollisionMap(collisionConfig);
 
-      return {
-        xPos: newX,
-        yPos: newY,
-      };
+    const collisionData = collisionDetector.getCollisionData(collisionConfig);
+    if (collisionData.canMove) {
+      const validDirections = collisionData.validDirections;
+
+      let validDirection = true;
+      //If the array of valid directions is empty, all directions are valid.
+      if (validDirections.length > 0) {
+        let moveAngle = Math.atan(velocityX / Math.abs(velocityY));
+        if (velocityX < 0) {
+          moveAngle = Math.PI - moveAngle;
+        }
+
+        let closestAngle = -1;
+        let closestDiff = -1;
+        for (let i = 0; i < validDirections.length; i++) {
+          const diff = Math.abs(validDirections[i] - moveAngle);
+
+          if (closestDiff === -1 || diff < closestDiff) {
+            closestDiff = diff;
+            closestAngle = validDirections[i];
+          }
+        }
+
+        const speed = Math.hypot(velocityX, velocityY);
+
+        if ((closestDiff * 180) / Math.PI > 1) {
+          let updatedVelocityX = Math.cos(closestAngle) * speed;
+          let updatedVelocityY = Math.sin(closestAngle) * speed;
+          RandomUpdater.velocityX.set(id, updatedVelocityX);
+          RandomUpdater.velocityY.set(id, updatedVelocityY);
+
+          validDirection = false;
+
+          collisionConfig.xPos = xPos + updatedVelocityX;
+          collisionConfig.yPos = yPos + updatedVelocityY;
+          collisionDetector.updateCollisionMap(collisionConfig);
+
+          return {
+            xPos: collisionConfig.xPos,
+            yPos: collisionConfig.yPos,
+          };
+        }
+      }
+
+      if (validDirection) {
+        collisionDetector.updateCollisionMap(collisionConfig);
+
+        return {
+          xPos: newX,
+          yPos: newY,
+        };
+      }
     }
 
     velocityX = velocityX * -1;
     velocityY = velocityY * -1;
+
+    RandomUpdater.velocityX.set(id, velocityX);
+    RandomUpdater.velocityY.set(id, velocityY);
 
     collisionConfig.xPos = newX + velocityX;
     collisionConfig.yPos = newY + velocityY;

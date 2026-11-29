@@ -3,7 +3,11 @@ import { NO_MOVE_UPDATER } from "./move/NoMoveUpdater.js";
 import { BRIDGE_ENTITY, WATER_ENTITY } from "/js/city/data/EntityTypes.js";
 import { Entity } from "/js/city/data/Entity.js";
 
-import { createCollisionDetector,disableCollisionsForEntityType,polygonContains } from "./CollisionDetector.js";
+import {
+  createCollisionDetector,
+  disableCollisionsForEntityType,
+  polygonContains,
+} from "./CollisionDetector.js";
 import { createDefaultSquareConfig } from "../render/lib/SquareDisplayConfig.js";
 import { createRotatedRectConfig } from "/js/city/render/lib/PolygonDisplayConfig.js";
 import { createLogger } from "../Logger.js";
@@ -45,7 +49,6 @@ const generateBridgeEntity = (config) => {
 	squares representing static entities
 */
 export function createRiver({ mapHeight, mapWidth }) {
- 
   let bridges = [];
   let riverEntities = [];
   let prevAngles = [];
@@ -79,7 +82,7 @@ export function createRiver({ mapHeight, mapWidth }) {
     let acc = Math.random() * 2 - 1;
 
     xChange += acc + inertia;
-    
+
     let width = DEFAULT_RIVER_WIDTH;
 
     const diagonalWidth = Math.sqrt(
@@ -97,7 +100,7 @@ export function createRiver({ mapHeight, mapWidth }) {
         }
       }
     }
- 
+
     let bridgeAngle = -1 * Math.acos(5 / diagonalWidth);
     if (xChange < 0) {
       bridgeAngle = -1 * bridgeAngle;
@@ -105,21 +108,24 @@ export function createRiver({ mapHeight, mapWidth }) {
     prevAngles.push(bridgeAngle);
 
     if (createBridge) {
-  
       const bridgeConfig = {
         angle: bridgeAngle,
         length: 120,
-        width: 20,
+        width: 30,
         xPos: xPos,
         yPos: yPos,
       };
-      const bridgeYSize = Math.sin(bridgeAngle)*100;
-      if(yPos > bridgeYSize){
-        const prevAngle = prevAngles[Math.floor(yPos/Y_CHANGE)];
+      const bridgeYSize = Math.sin(bridgeAngle) * 100;
+      if (yPos > bridgeYSize) {
+        const prevAngle = prevAngles[Math.floor(yPos / Y_CHANGE)];
       }
 
       const bridge = generateBridgeEntity(bridgeConfig);
-      bridges.push(bridge);
+      bridges.push({
+        bridgeData: bridge,
+        bridgeAngle: bridgeAngle,
+      });
+
       riverEntities.push(bridge);
       lastBridgePos = yPos;
     }
@@ -144,15 +150,25 @@ export function createRiver({ mapHeight, mapWidth }) {
 
     let containFunctions = [];
 
-    for(let i=0;i<bridges.length;i++){
-      const containFunction = polygonContains(bridges[i].getBoundingPolygon());
-      containFunctions.push(containFunction);
+    for (let i = 0; i < bridges.length; i++) {
+      const containFunction = polygonContains(
+        bridges[i].bridgeData.getBoundingPolygon(),
+      );
+      containFunctions.push({
+        containFunction: containFunction,
+        moveConfig: {
+          validDirections: [
+            bridges[i].bridgeAngle,
+            bridges[i].bridgeAngle + Math.PI,
+          ],
+        },
+      });
     }
 
     disableCollisionsForEntityType({
-      containFunctions:containFunctions,
-      entityType: WATER_ENTITY
-    })
+      containFunctions: containFunctions,
+      entityType: WATER_ENTITY,
+    });
   }
 
   return riverEntities;
