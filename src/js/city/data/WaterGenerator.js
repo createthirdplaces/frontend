@@ -3,7 +3,7 @@ import { NO_MOVE_UPDATER } from "./move/NoMoveUpdater.js";
 import { BRIDGE_ENTITY, WATER_ENTITY } from "/js/city/data/EntityTypes.js";
 import { Entity } from "/js/city/data/Entity.js";
 
-import { createCollisionDetector } from "./CollisionDetector.js";
+import { createCollisionDetector,disableCollisionsForEntityType,polygonContains } from "./CollisionDetector.js";
 import { createDefaultSquareConfig } from "../render/lib/SquareDisplayConfig.js";
 import { createRotatedRectConfig } from "/js/city/render/lib/PolygonDisplayConfig.js";
 import { createLogger } from "../Logger.js";
@@ -29,7 +29,6 @@ const generateBridgeEntity = (config) => {
   bridgeConfig.zIndex = BACKGROUND_Z_INDEX + 1;
 
   const bridgeEntity = new Entity({
-    collisionDetector: createCollisionDetector({ radius: RIVER_CELL_SIZE }),
     displayConfig: bridgeConfig,
     entityType: BRIDGE_ENTITY,
     errorHandler: createLogger(),
@@ -46,7 +45,8 @@ const generateBridgeEntity = (config) => {
 	squares representing static entities
 */
 export function createRiver({ mapHeight, mapWidth }) {
-  //TOOD: Adjust midpoint of river
+ 
+  let bridges = [];
   let riverEntities = [];
 
   let midPoint = mapWidth / 2;
@@ -110,7 +110,9 @@ export function createRiver({ mapHeight, mapWidth }) {
         xPos: xPos,
         yPos: yPos,
       };
-      riverEntities.push(generateBridgeEntity(bridgeConfig));
+      const bridge = generateBridgeEntity(bridgeConfig);
+      bridges.push(bridge);
+      riverEntities.push(bridge);
       lastBridgePos = yPos;
     }
 
@@ -131,6 +133,18 @@ export function createRiver({ mapHeight, mapWidth }) {
     }
     xPos += xChange;
     yPos += Y_CHANGE;
+
+    let containFunctions = [];
+
+    for(let i=0;i<bridges.length;i++){
+      const containFunction = polygonContains(bridges[i].getBoundingPolygon());
+      containFunctions.push(containFunction);
+    }
+
+    disableCollisionsForEntityType({
+      containFunctions:containFunctions,
+      entityType: WATER_ENTITY
+    })
   }
 
   return riverEntities;

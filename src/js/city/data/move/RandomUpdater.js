@@ -6,7 +6,7 @@ class RandomUpdater {
   static velocityX = new Map();
   static velocityY = new Map();
 
-  update({ xPos, yPos, id, collisionDetector, radius }) {
+  update({ xPos, yPos, id, collisionDetector, radius,entityType }) {
     if (!RandomUpdater.velocityX.has(id)) {
       RandomUpdater.velocityX.set(id, Math.random() * 20 - 10);
       RandomUpdater.velocityY.set(id, Math.random() * 20 - 10);
@@ -60,6 +60,7 @@ class RandomUpdater {
     }
 
     const collisionConfig = {
+      entityType: entityType,
       id: id,
       radius: radius,
       xPos: newX,

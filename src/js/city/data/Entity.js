@@ -19,9 +19,11 @@ export class Entity {
   #id;
   #moveUpdater;
   #radius;
+  #runPid;
   #xPos;
   #yPos;
 
+  
   constructor({
     collisionDetector,
     displayConfig,
@@ -43,16 +45,19 @@ export class Entity {
     this.#yPos = yPos;
 
     this.#collisionDetector = collisionDetector ?? emptyCollisionDetector;
+
     this.#collisionDetector.updateCollisionMap({
+      entityType: this.#entityType,
       id: this.#id,
       radius: this.#radius,
       xPos: this.#xPos,
       yPos: this.#yPos,
     });
 
-    const pid = setInterval(() => {
+    this.#runPid = setInterval(() => {
       try {
         const newLoc = this.#moveUpdater.update({
+          entityType: this.#entityType, 
           id: this.#id,
           collisionDetector: this.#collisionDetector,
           radius: this.#radius,
@@ -75,10 +80,38 @@ export class Entity {
       } catch (e) {
         errorHandler.handleError({
           errorData: e,
-          intervalPid: pid,
+          intervalPid: this.#runPid,
           message: `Error when updating entity #${this.#id}`,
         });
       }
     }, 1000 / moveUpdater.getUpdatesPerSecond());
+  }
+
+  //Defaults to display config for now, since that represents the physical
+  //entity.
+  getBoundingPolygon(){
+
+    if(this.#displayConfig.shapeType === "polygon"){
+      const curPoints = [];
+
+      const points = this.#displayConfig.points;
+      for(let i=0;i<points.length;i++){
+        
+        curPoints.push({
+          xPos:points[i].xPos + this.#xPos,
+          yPos:points[i].yPos + this.#yPos
+        })
+      }
+      return curPoints;
+    }
+    else {
+
+      errorHandler.handleError({
+        errorData: newError(),
+        intervalPid: this.#runPid,
+        message: `Bounding polygon not supported for entity`
+      })
+      
+    }
   }
 }
