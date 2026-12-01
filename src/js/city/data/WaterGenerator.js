@@ -4,10 +4,9 @@ import { BRIDGE_ENTITY, WATER_ENTITY } from "/js/city/data/EntityTypes.js";
 import { Entity } from "/js/city/data/Entity.js";
 
 import {
-  createCollisionDetector,
-  disableCollisionsForEntityType,
+  createCollisionService,
   polygonContains,
-} from "./CollisionDetector.js";
+} from "/js/city/data/service/CollisionService.js";
 import { createDefaultSquareConfig } from "../render/lib/SquareDisplayConfig.js";
 import { createRotatedRectConfig } from "/js/city/render/lib/PolygonDisplayConfig.js";
 import { createLogger } from "../Logger.js";
@@ -135,7 +134,7 @@ export function createRiver({ mapHeight, mapWidth }) {
       displayConfig.color = "#68A0B0";
       displayConfig.zIndex = BACKGROUND_Z_INDEX;
       const riverEntity = new Entity({
-        collisionDetector: createCollisionDetector({ radius: RIVER_CELL_SIZE }),
+        collisionDetector: createCollisionService({ radius: RIVER_CELL_SIZE }),
         displayConfig: displayConfig,
         entityType: WATER_ENTITY,
         errorHandler: createLogger(),
@@ -165,7 +164,8 @@ export function createRiver({ mapHeight, mapWidth }) {
       });
     }
 
-    disableCollisionsForEntityType({
+    const collisionDetectorService = createCollisionService();
+    collisionDetectorService.disableCollisionsForEntityType({
       containFunctions: containFunctions,
       entityType: WATER_ENTITY,
     });

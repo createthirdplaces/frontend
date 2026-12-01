@@ -6,7 +6,7 @@ import { RANDOM_UPDATER } from "./data/move/RandomUpdater.js";
 
 import { Entity } from "./data/Entity.js";
 
-import { createCollisionDetector } from "./data/CollisionDetector.js";
+import { createCollisionService } from "./data/service/CollisionService.js";
 import { createDefaultCircleConfig } from "./render/lib/CircleDisplayConfig.js";
 import { createLogger } from "./Logger.js";
 import { createRiver } from "./data/WaterGenerator.js";
@@ -22,7 +22,7 @@ export function startSimulation() {
     }),
   );
 
-  const spawnCollisionDetector = createCollisionDetector({ radius: 3 });
+  const spawnCollisionDetector = createCollisionService({ radius: 3 });
 
   for (let i = 0; i < 1000; i++) {
     const spawnLoc = spawnCollisionDetector.generateEmptyPoint({
@@ -46,7 +46,7 @@ export function startSimulation() {
 
     entities.push(
       new Entity({
-        collisionDetector: createCollisionDetector({ radius: 4 }),
+        collisionDetector: createCollisionService({ radius: 4 }),
         displayConfig: config,
         entityType: PERSON_ENTITY,
         errorHandler: errorHandler,
