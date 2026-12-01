@@ -1,13 +1,11 @@
+import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "../Config.js";
+
 let coordinateMap = new Map();
 let collisionMap = [];
+let disabledCollisions = new Map();
 
-const width = 1000;
-const height = 1000;
-
-const cellSize = 10;
-
-let mapWidth = Math.ceil(width / cellSize);
-let mapHeight = Math.ceil(height / cellSize);
+let mapWidth = Math.ceil(DISPLAY_WIDTH / CELL_SIZE);
+let mapHeight = Math.ceil(DISPLAY_HEIGHT / CELL_SIZE);
 
 let lastCheckTime = Date.now();
 let lastSize = 0;
@@ -16,8 +14,8 @@ const collisionMapSize = () => {
     return lastSize;
   }
   let size = 0;
-  for (let x = 0; x * cellSize < width; x++) {
-    for (let y = 0; y * cellSize < height; y++) {
+  for (let x = 0; x * CELL_SIZE < DISPLAY_WIDTH; x++) {
+    for (let y = 0; y * CELL_SIZE < DISPLAY_HEIGHT; y++) {
       size += collisionMap[x][y].size;
     }
   }
@@ -28,9 +26,9 @@ const collisionMapSize = () => {
 };
 
 const initMap = () => {
-  for (let x = 0; x < width; x += cellSize) {
+  for (let x = 0; x < DISPLAY_WIDTH; x += CELL_SIZE) {
     const col = [];
-    for (let y = 0; y < height; y += cellSize) {
+    for (let y = 0; y < DISPLAY_HEIGHT; y += CELL_SIZE) {
       col.push(new Map());
     }
     collisionMap.push(col);
@@ -39,6 +37,8 @@ const initMap = () => {
 
 initMap();
 
+const DEFAULT_RANDOM_MAX = 5;
+
 class CollisionDetector {
   #config;
 
@@ -46,64 +46,111 @@ class CollisionDetector {
     this.#config = config;
   }
 
-  hasCollision({ xPos, yPos, id, radius }) {
-    const centerX = Math.floor(xPos / cellSize);
-    const centerY = Math.floor(yPos / cellSize);
+  generateEmptyPoint({ height, width, checks }) {
+    const radius = this.#config.radius;
+    const maxChecks = checks ?? DEFAULT_RANDOM_MAX;
+    for (let i = 0; i < maxChecks; i++) {
+      const x = Math.floor(Math.random() * width);
+      const y = Math.floor(Math.random() * height);
 
-    const startX = Math.max(0, Math.floor(centerX - radius / cellSize));
+      if (
+        !this.getCollisionData({
+          radius: radius,
+          xPos: x,
+          yPos: y,
+        }).hasCollision
+      )
+        return { xPos: x, yPos: y };
+    }
+  }
 
-    const endX = Math.min(mapWidth, Math.ceil(centerX + radius / cellSize));
+  getCollisionData({ xPos, yPos, id }) {
+    const radius = this.#config.radius;
+    const centerX = Math.floor(xPos / CELL_SIZE);
+    const centerY = Math.floor(yPos / CELL_SIZE);
 
-    const startY = Math.max(0, Math.floor(centerY - radius / cellSize));
+    const startX = Math.max(0, Math.floor(centerX - radius / CELL_SIZE));
 
-    const endY = Math.max(0, Math.ceil(centerY - radius / cellSize));
+    const endX = Math.min(mapWidth, Math.ceil(centerX + radius / CELL_SIZE));
 
+    const startY = Math.max(0, Math.floor(centerY - radius / CELL_SIZE));
+
+    const endY = Math.min(mapHeight, Math.ceil(centerY + radius / CELL_SIZE));
+
+    const collisionData = {
+      canMove: true,
+      hasCollision: false,
+      validDirections: [],
+    };
     for (let x = startX; x < endX; x++) {
       for (let y = startY; y < endY; y++) {
         let hasCollision = false;
 
         collisionMap[x][y].forEach((value, key) => {
           if (key !== id) {
-            const distance = Math.sqrt(
-              Math.pow(Math.abs(value.xPos - xPos), 2) +
-                Math.pow(Math.abs(value.yPos - yPos), 2),
-            );
+            const distance = Math.hypot(value.xPos - xPos, value.yPos - yPos);
 
-            if (distance < radius + value.radius) {
-              hasCollision = true;
+            let ignoreCollision = false;
+            if (disabledCollisions.has(value.entityType)) {
+              const areas = disabledCollisions.get(value.entityType);
+              for (let i = 0; i < areas.length; i++) {
+                if (
+                  areas[i].containFunction({
+                    xPos: value.xPos,
+                    yPos: value.yPos,
+                  })
+                ) {
+                  ignoreCollision = true;
+                  //console.log(JSON.stringify(areas[i].moveConfig));
+                  collisionData.validDirections =
+                    areas[i].moveConfig.validDirections;
+                }
+              }
+            }
+
+            if (!ignoreCollision && distance < radius + value.radius) {
+              collisionData.hasCollision = true;
+              collisionData.canMove = false;
             }
           }
         });
-        if (hasCollision) {
-          return true;
+        if (collisionData.hasCollision && !collisionData.canMove) {
+          return collisionData;
         }
       }
     }
-    return false;
+    return collisionData;
   }
 
-  updateCollisionMap({ xPos, yPos, id, radius }) {
+  updateCollisionMap({ xPos, yPos, id, entityType }) {
+    const radius = this.#config.radius;
     if (!id && id !== 0) {
       throw new Error("Invalid id ${id} for collision map");
     }
-    const centerX = Math.floor(xPos / cellSize);
-    const centerY = Math.floor(yPos / cellSize);
+    const centerX = Math.floor(xPos / CELL_SIZE);
+    const centerY = Math.floor(yPos / CELL_SIZE);
 
     if (coordinateMap.has(id)) {
-      const oldCenterX = Math.floor(coordinateMap.get(id).xPos / cellSize);
-      const oldCenterY = Math.floor(coordinateMap.get(id).yPos / cellSize);
+      const oldCenterX = Math.floor(coordinateMap.get(id).xPos / CELL_SIZE);
+      const oldCenterY = Math.floor(coordinateMap.get(id).yPos / CELL_SIZE);
 
       //Delete old positions for collision map.
-      const oldStartX = Math.max(0, Math.floor(oldCenterX - radius / cellSize));
+      const oldStartX = Math.max(
+        0,
+        Math.floor(oldCenterX - radius / CELL_SIZE),
+      );
 
       const oldEndX = Math.min(
         mapWidth,
-        Math.ceil(oldCenterX + radius / cellSize),
+        Math.ceil(oldCenterX + radius / CELL_SIZE),
       );
 
-      const oldStartY = Math.max(0, Math.floor(oldCenterY - radius / cellSize));
+      const oldStartY = Math.max(
+        0,
+        Math.floor(oldCenterY - radius / CELL_SIZE),
+      );
 
-      const oldEndY = Math.max(0, Math.ceil(oldCenterY - radius / cellSize));
+      const oldEndY = Math.max(0, Math.ceil(oldCenterY - radius / CELL_SIZE));
 
       for (let x = oldStartX; x < oldEndX; x++) {
         for (let y = oldStartY; y < oldEndY; y++) {
@@ -112,27 +159,68 @@ class CollisionDetector {
       }
     }
 
-    coordinateMap.set(id, { xPos: xPos, yPos: yPos });
+    coordinateMap.set(id, { entityType: entityType, xPos: xPos, yPos: yPos });
 
-    const startX = Math.max(0, Math.floor(centerX - radius / cellSize));
+    const startX = Math.max(0, Math.floor(centerX - radius / CELL_SIZE));
 
-    const endX = Math.min(mapWidth, Math.ceil(centerX + radius / cellSize));
+    const endX = Math.min(mapWidth, Math.ceil(centerX + radius / CELL_SIZE));
 
-    const startY = Math.max(0, Math.floor(centerY - radius / cellSize));
+    const startY = Math.max(0, Math.floor(centerY - radius / CELL_SIZE));
 
-    const endY = Math.max(0, Math.ceil(centerY - radius / cellSize));
+    const endY = Math.max(0, Math.ceil(centerY - radius / CELL_SIZE));
 
     for (let x = startX; x < endX; x++) {
       for (let y = startY; y < endY; y++) {
         collisionMap[x][y].set(id, {
+          entityType,
           radius,
           xPos,
           yPos,
         });
       }
     }
-    collisionMapSize();
   }
+}
+
+//Return function to check if a polygon contains a point using
+//Jordan curve theorem.
+export function polygonContains(points) {
+  return ({ xPos, yPos }) => {
+    let intersections = 0;
+    for (let i = 0; i < points.length; i++) {
+      const curPoint = points[i];
+      const nextPoint = points[(i + 1) % points.length];
+
+      if (
+        (curPoint.yPos < yPos && nextPoint.yPos > yPos) ||
+        (curPoint.yPos > yPos && nextPoint.yPos < yPos)
+      ) {
+        const xSlope =
+          (nextPoint.xPos - curPoint.xPos) / (nextPoint.yPos - curPoint.yPos);
+        const intersectYDist = yPos - curPoint.yPos;
+        const intersectX = curPoint.xPos + intersectYDist * xSlope;
+
+        if (intersectX > xPos) {
+          intersections++;
+        }
+      }
+    }
+
+    return intersections % 2 === 1;
+  };
+}
+/**
+ * Disable collisions for entities of a type that overlap with another.
+ * One example is an array of bridges allowing entities to cross a river.
+ * @param entityType The entity type to disable collisions for.
+ * @param entities An array of entities representing the area that collision
+ * detection should be cancelled for.
+ */
+export function disableCollisionsForEntityType({
+  entityType,
+  containFunctions,
+}) {
+  disabledCollisions.set(entityType, containFunctions);
 }
 
 export function createCollisionDetector(config) {
