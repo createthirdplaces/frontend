@@ -1,6 +1,5 @@
 import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "/js/city/Config.js";
 
-
 const DEFAULT_RANDOM_MAX = 5;
 
 class CollisionService {
