@@ -1,12 +1,13 @@
 import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "/js/city/Config.js";
 
+import {Chunk} from "./Chunk.js";
 //Partition the map into chunks. Each chunk shouold reperesent a distinct
 //region.
 
 class ChunkRepository {
 
   #coordinateMap;
-  #collisionMap;
+  #chunkMap;
 
   #disabledCollisions;
 
@@ -18,7 +19,7 @@ class ChunkRepository {
 
   constructor(){
 
-    this.#collisionMap = [];
+    this.#chunkMap = [];
     this.#coordinateMap = new Map();
   
     this.#disabledCollisions = new Map();
@@ -53,9 +54,9 @@ class ChunkRepository {
     for (let x = 0; x < DISPLAY_WIDTH; x += CELL_SIZE) {
       const col = [];
       for (let y = 0; y < DISPLAY_HEIGHT; y += CELL_SIZE) {
-        col.push(new Map());
+        col.push(new Chunk());
       }
-      this.#collisionMap.push(col);
+      this.#chunkMap.push(col);
     }
   }
 
@@ -82,33 +83,18 @@ class ChunkRepository {
       for (let y = startY; y < endY; y++) {
         let hasCollision = false;
 
-        this.#collisionMap[x][y].forEach((value, key) => {
-          if (key !== id) {
-            const distance = Math.hypot(value.xPos - xPos, value.yPos - yPos);
+        const chunkCollisionData = this.#chunkMap[x][y].getCollisionData({
+          disabledCollisions:this.#disabledCollisions,
+          id:id,
+          radius: radius,
+          xPos:xPos,
+          yPos:yPos
+        })
 
-            let ignoreCollision = false;
-            if (this.#disabledCollisions.has(value.entityType)) {
-              const areas = this.#disabledCollisions.get(value.entityType);
-              for (let i = 0; i < areas.length; i++) {
-                if (
-                  areas[i].containFunction({
-                    xPos: value.xPos,
-                    yPos: value.yPos,
-                  })
-                ) {
-                  ignoreCollision = true;
-                  collisionData.validDirections =
-                    areas[i].moveConfig.validDirections;
-                }
-              }
-            }
+        collisionData.canMove = chunkCollisionData.canMove;
+        collisionData.hasCollision = chunkCollisionData.hasCollision;
+        collisionData.validDirections = chunkCollisionData.validDirections;
 
-            if (!ignoreCollision && distance < radius + value.radius) {
-              collisionData.hasCollision = true;
-              collisionData.canMove = false;
-            }
-          }
-        });
         if (collisionData.hasCollision && !collisionData.canMove) {
           return collisionData;
         }
@@ -149,7 +135,7 @@ class ChunkRepository {
 
       for (let x = oldStartX; x < oldEndX; x++) {
         for (let y = oldStartY; y < oldEndY; y++) {
-          this.#collisionMap[x][y].delete(id);
+          this.#chunkMap[x][y].removeFromChunk(id);
         }
       }
     }
@@ -166,7 +152,8 @@ class ChunkRepository {
 
     for (let x = startX; x < endX; x++) {
       for (let y = startY; y < endY; y++) {
-        this.#collisionMap[x][y].set(id, {
+        
+        this.#chunkMap[x][y].addEntity(id, {
           entityType,
           radius,
           xPos,
