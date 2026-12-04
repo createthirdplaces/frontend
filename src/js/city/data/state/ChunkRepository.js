@@ -29,6 +29,8 @@ class ChunkRepository {
 
     this.#numChunksX = Math.ceil(DISPLAY_WIDTH / CELL_SIZE);
     this.#numChunksY = Math.ceil(DISPLAY_WIDTH / CELL_SIZE);
+
+    this.#createChunks();
   }
 
   getCollisionMapSize(){
@@ -49,7 +51,7 @@ class ChunkRepository {
 
 
   //Create chunks. The chunks should not overlap.
-  createChunks(){
+  #createChunks(){
 
     for (let x = 0; x < DISPLAY_WIDTH; x += CELL_SIZE) {
       const col = [];

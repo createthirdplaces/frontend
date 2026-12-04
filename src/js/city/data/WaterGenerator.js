@@ -1,6 +1,8 @@
 import { BACKGROUND_Z_INDEX, CELL_SIZE } from "../Config.js";
-import { NO_MOVE_UPDATER } from "./move/NoMoveUpdater.js";
 import { BRIDGE_ENTITY, WATER_ENTITY } from "/js/city/data/EntityTypes.js";
+import {CHUNK_REPOSITORY} from "/js/city/data/state/ChunkRepository.js";
+import { NO_MOVE_UPDATER } from "./move/NoMoveUpdater.js";
+
 import { Entity } from "/js/city/data/Entity.js";
 
 import {
@@ -134,7 +136,12 @@ export function createRiver({ mapHeight, mapWidth }) {
       displayConfig.color = "#68A0B0";
       displayConfig.zIndex = BACKGROUND_Z_INDEX;
       const riverEntity = new Entity({
-        collisionDetector: createCollisionService({ radius: RIVER_CELL_SIZE }),
+        collisionDetector: createCollisionService({
+          entityLocRepository: CHUNK_REPOSITORY,
+          config: {
+            radius: RIVER_CELL_SIZE 
+          }
+        }),
         displayConfig: displayConfig,
         entityType: WATER_ENTITY,
         errorHandler: createLogger(),
@@ -164,7 +171,9 @@ export function createRiver({ mapHeight, mapWidth }) {
       });
     }
 
-    const collisionDetectorService = createCollisionService();
+    const collisionDetectorService = createCollisionService({
+      entityLocRepository: CHUNK_REPOSITORY
+    });
     collisionDetectorService.disableCollisionsForEntityType({
       containFunctions: containFunctions,
       entityType: WATER_ENTITY,

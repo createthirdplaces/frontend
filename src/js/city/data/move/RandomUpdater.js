@@ -126,15 +126,9 @@ class RandomUpdater {
 
     RandomUpdater.velocityX.set(id, velocityX);
     RandomUpdater.velocityY.set(id, velocityY);
-
-    collisionConfig.xPos = newX + velocityX;
-    collisionConfig.yPos = newY + velocityY;
-
-    collisionDetector.updateCollisionMap(collisionConfig);
-
     return {
-      xPos: collisionConfig.xPos,
-      yPos: collisionConfig.yPos,
+      xPos: xPos,
+      yPos: yPos,
     };
   }
 

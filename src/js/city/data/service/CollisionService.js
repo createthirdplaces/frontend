@@ -1,15 +1,16 @@
 import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "/js/city/Config.js";
 
-import {CHUNK_REPOSITORY} from "/js/city/data/state/ChunkRepository.js";
-CHUNK_REPOSITORY.createChunks();
 
 const DEFAULT_RANDOM_MAX = 5;
 
 class CollisionService {
+  
   #config;
+  #entityLocRepository;
 
-  constructor(config) {
-    this.#config = config;
+  constructor(params) {
+    this.#config = params.config;
+    this.#entityLocRepository = params.entityLocRepository;
   }
 
   generateEmptyPoint({ height, width, checks }) {
@@ -32,7 +33,7 @@ class CollisionService {
 
   getCollisionData({ xPos, yPos, id }) {
     const radius = this.#config.radius;
-    return CHUNK_REPOSITORY.getCollisionData({xPos,yPos,id,radius});
+    return this.#entityLocRepository.getCollisionData({xPos,yPos,id,radius});
   }
 
   updateCollisionMap({ xPos, yPos, id, entityType }) {
@@ -41,7 +42,7 @@ class CollisionService {
       throw new Error("Invalid id ${id} for collision map");
     }
 
-    return CHUNK_REPOSITORY.updateCollisionMap({entityType,id,radius,xPos,yPos});
+    return this.#entityLocRepository.updateCollisionMap({entityType,id,radius,xPos,yPos});
   }
 
   /**
@@ -56,7 +57,7 @@ class CollisionService {
     containFunctions,
   }) {
 
-    CHUNK_REPOSITORY.disableCollisionsForEntityType({entityType,containFunctions})
+    this.#entityLocRepository.disableCollisionsForEntityType({entityType,containFunctions})
   }
 }
 
@@ -89,6 +90,6 @@ export function polygonContains(points) {
 }
 
 
-export function createCollisionService(config) {
-  return new CollisionService(config);
+export function createCollisionService(params) {
+  return new CollisionService(params);
 }
