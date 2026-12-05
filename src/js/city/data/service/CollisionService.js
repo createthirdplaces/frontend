@@ -30,12 +30,12 @@ class CollisionService {
     }
   }
 
-  getCollisionData({ xPos, yPos, id }) {
+  getCollisionData({ id,xPos, yPos}) {
     const radius = this.#config.radius;
     return this.#entityLocRepository.getCollisionData({xPos,yPos,id,radius});
   }
 
-  updateCollisionMap({ xPos, yPos, id, entityType }) {
+  updateCollisionMap({ id, entityType, xPos, yPos}) {
     const radius = this.#config.radius;
     if (!id && id !== 0) {
       throw new Error("Invalid id ${id} for collision map");
@@ -44,48 +44,14 @@ class CollisionService {
     return this.#entityLocRepository.updateCollisionMap({entityType,id,radius,xPos,yPos});
   }
 
-  /**
-   * Disable collisions for entities of a type that overlap with another.
-   * One example is an array of bridges allowing entities to cross a river.
-   * @param entityType The entity type to disable collisions for.
-   * @param entities An array of entities representing the area that collision
-   * detection should be cancelled for.
-   */
-  disableCollisionsForEntityType({
-    entityType,
-    containFunctions,
-  }) {
-
-    this.#entityLocRepository.disableCollisionsForEntityType({entityType,containFunctions})
+  
+  updateCollisionMapForPolygon(params){
+    return this.#entityLocRepository.updateCollisionMapForPolygon(params)
   }
-}
 
-//Return function to check if a polygon contains a point using
-//Jordan curve theorem.
-export function polygonContains(points) {
-  return ({ xPos, yPos }) => {
-    let intersections = 0;
-    for (let i = 0; i < points.length; i++) {
-      const curPoint = points[i];
-      const nextPoint = points[(i + 1) % points.length];
-
-      if (
-        (curPoint.yPos < yPos && nextPoint.yPos > yPos) ||
-        (curPoint.yPos > yPos && nextPoint.yPos < yPos)
-      ) {
-        const xSlope =
-          (nextPoint.xPos - curPoint.xPos) / (nextPoint.yPos - curPoint.yPos);
-        const intersectYDist = yPos - curPoint.yPos;
-        const intersectX = curPoint.xPos + intersectYDist * xSlope;
-
-        if (intersectX > xPos) {
-          intersections++;
-        }
-      }
-    }
-
-    return intersections % 2 === 1;
-  };
+  disableCollisionsForEntityType(config) {
+    this.#entityLocRepository.disableCollisionsForEntityType(config)
+  }
 }
 
 

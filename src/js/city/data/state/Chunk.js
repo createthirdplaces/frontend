@@ -17,35 +17,79 @@ export class Chunk {
       hasCollision: false,
       validDirections: []
     };
+
+    const collidedTypes = new Set();
+    
     this.#collisionMap.forEach((value, key) => {
       if (key !== id) {
-        const distance = Math.hypot(value.xPos - xPos, value.yPos - yPos);
 
         let ignoreCollision = false;
-        if (disabledCollisions.has(value.entityType)) {
-          const areas = disabledCollisions.get(value.entityType);
-          for (let i = 0; i < areas.length; i++) {
-            if (
-              areas[i].containFunction({
-                xPos: value.xPos,
-                yPos: value.yPos,
-              })
-            ) {
-              ignoreCollision = true;
-              collisionData.validDirections =
-                areas[i].moveConfig.validDirections;
-            }
-          }
-        }
+    
+        //Potential collision is with a circle.
+        if(value.radius){
+          
+          const distance = Math.hypot(value.xPos - xPos, value.yPos - yPos);
 
-        if (!ignoreCollision && distance < radius + value.radius) {
-          collisionData.hasCollision = true;
-          collisionData.canMove = false;
-        }
-      }
+          if(distance < radius + value.radius){
+            collidedTypes.add(value.entityType);
+            collisionData.hasCollision = true;
+          } 
+        } else if(value.points){ 
+
+          //Potential collision is with a polygon 
+          if(this.#polygonContains(value.points,xPos,yPos)){
+            collisionData.hasCollision = true;
+            if(value.validDirections){
+              collisionData.validDirections = value.validDirections;
+            }
+            collidedTypes.add(value.entityType);
+            
+          }
+        } else {
+          console.error("Invalid collision");
+        }        
+      } 
     });
 
+    disabledCollisions.forEach((value,key)=>{
+      if(collidedTypes.has(value) && collidedTypes.has(key)){
+        collidedTypes.delete(value);
+      }
+    });
+    disabledCollisions.forEach((value,key)=>{
+      collidedTypes.delete(key);
+    });
+
+    if(collidedTypes.size > 0) {
+      collisionData.canMove = false;
+    }
+
     return collisionData;
+  }
+
+  //Return function to check if a polygon contains a point using
+  //Jordan curve theorem.
+  #polygonContains(points,xPos,yPos) {
+    let intersections = 0;
+    for (let i = 0; i < points.length; i++) {
+      const curPoint = points[i];
+      const nextPoint = points[(i + 1) % points.length];
+
+      if (
+        (curPoint.yPos < yPos && nextPoint.yPos > yPos) ||
+        (curPoint.yPos > yPos && nextPoint.yPos < yPos)
+      ) {
+        const xSlope =
+          (nextPoint.xPos - curPoint.xPos) / (nextPoint.yPos - curPoint.yPos);
+        const intersectYDist = yPos - curPoint.yPos;
+        const intersectX = curPoint.xPos + intersectYDist * xSlope;
+
+        if (intersectX > xPos) {
+          intersections++;
+        }
+      }
+    }
+    return intersections % 2 === 1;
   }
 
   removeFromChunk(id){

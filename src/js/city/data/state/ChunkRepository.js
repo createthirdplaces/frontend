@@ -164,10 +164,55 @@ class ChunkRepository {
       }
     }
   }
+ 
+  updateCollisionMapForPolygon({id,entityType,points,validDirections}){
+   
+    //Get bounding box.
+    let xBoundA = points[0].xPos;
+    let xBoundB = points[0].xPos;
 
-  disableCollisionsForEntityType({containFunctions,entityType}){
-    this.#disabledCollisions.set(entityType,containFunctions);
+    let yBoundA = points[0].yPos;
+    let yBoundB = points[0].yPos;
+
+    for(let i=1; i< points.length;i++){
+      
+      if(points[i].xPos < xBoundA){
+        xBoundA = points[i].xPos;
+      }
+
+      if(points[i].yPos < yBoundA){
+        yBoundA = points[i].yPos;
+      }
+
+      if(points[i].xPos > xBoundB){
+        xBoundB = points[i].xPos;
+      }
+
+      if(points[i].yPos > yBoundB){
+        yBoundB = points[i].yPos;
+      }
+    }
+
+    let startX = Math.max(0,Math.floor(xBoundA/CELL_SIZE));
+    let startY = Math.max(0,Math.floor(yBoundA/CELL_SIZE));
+    let endX = Math.min(Math.ceil(xBoundB/CELL_SIZE),this.#numChunksX);
+    let endY = Math.min(Math.ceil(yBoundB/CELL_SIZE), this.#numChunksY);
+
+    for(let x=startX; x<endX; x++){
+      for(let y=startY; y<endY; y++){
+        this.#chunkMap[x][y].addEntity(id,{
+          entityType:entityType,
+          points: points,
+          validDirections: validDirections
+        });
+      }
+    }
   }
+
+  disableCollisionsForEntityType({disablingType,typeToDisable}){
+    this.#disabledCollisions.set(disablingType,typeToDisable);
+  }
+  
 }
 
 export const CHUNK_REPOSITORY = new ChunkRepository();
