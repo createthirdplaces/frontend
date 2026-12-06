@@ -80,6 +80,11 @@ class ChunkRepository {
       canMove: true,
       hasCollision: false,
       validDirections: [],
+      repelVector:{
+        repelForceX:0,
+        repelForceY:0,
+        isEnabled: false
+      }
     };
     for (let x = startX; x < endX; x++) {
       for (let y = startY; y < endY; y++) {
@@ -97,6 +102,12 @@ class ChunkRepository {
         collisionData.hasCollision = chunkCollisionData.hasCollision;
         collisionData.validDirections = chunkCollisionData.validDirections;
 
+        const repelVector = chunkCollisionData.repelVector;
+        if(repelVector){
+          collisionData.repelVector.repelForceX+=repelVector.repelForceX;
+          collisionData.repelVector.repelForceY+=repelVector.repelForceY;
+          collisionData.repelVector.isEnabled = true;
+        }
         if (collisionData.hasCollision && !collisionData.canMove) {
           return collisionData;
         }

@@ -81,7 +81,7 @@ class RandomUpdater {
 
       let validDirection = true;
       //If the array of valid directions is empty, all directions are valid.
-      if (validDirections.length > 0) {
+      if (false && validDirections.length > 0) {
         
         let closestAngle = -1;
         let closestDiff = -1;
@@ -123,11 +123,20 @@ class RandomUpdater {
       }
     }
  
-    moveAngle = moveAngle+(Math.random()-0.5);
-   
-    velocityX = Math.cos(moveAngle) * speed;
-    velocityY = Math.sin(moveAngle) * speed;
+    const repelVector = collisionData.repelVector;
+    if(repelVector.isEnabled){
+      const magnitude = Math.hypot(repelVector.repelForceX, repelVector.repelForceY);
 
+      velocityX += speed*0.1 * repelVector.repelForceX/magnitude;
+      velocityY += speed*0.1 * repelVector.repelForceY/magnitude;
+    } 
+
+    //Make a random direction change if no repel vector is defined.
+    else { 
+      moveAngle = moveAngle+(Math.random()-0.5);
+      velocityX = Math.cos(moveAngle) * speed;
+      velocityY = Math.sin(moveAngle) * speed;
+    }
     RandomUpdater.velocityX.set(id, velocityX);
     RandomUpdater.velocityY.set(id, velocityY);
     return {

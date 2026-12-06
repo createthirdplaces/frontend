@@ -20,6 +20,9 @@ export class Chunk {
 
     const collidedTypes = new Set();
     const insidePolygons = new Set();
+
+    let collisionVectors = new Map();
+
     this.#collisionMap.forEach((value, key) => {
       if (key !== id) {
 
@@ -27,12 +30,25 @@ export class Chunk {
     
         //Potential collision is with a circle.
         if(value.radius){
-          
-          const distance = Math.hypot(value.xPos - xPos, value.yPos - yPos);
-
+     
+          const xDist = value.xPos - xPos;
+          const yDist = value.yPos - yPos;
+          const distance = Math.hypot(xDist,yDist);
+      
           if(distance < radius + value.radius){
             collidedTypes.add(value.entityType);
             collisionData.hasCollision = true;
+
+            if(!collisionVectors.has(value.entityType)){
+              collisionVectors.set(value.entityType,[]);
+            }
+
+            collisionVectors.get(value.entityType).push({
+              xDist:xDist,
+              yDist:yDist,
+              distance:distance,
+              radius:value.radius
+            });
           } 
         } else if(value.points){ 
 
@@ -63,13 +79,33 @@ export class Chunk {
     });
     disabledCollisions.forEach((value,key)=>{
       collidedTypes.delete(key);
+      collisionVectors.delete(key);
     });
 
     if(collidedTypes.size > 0) {
       collisionData.canMove = false;
+      collisionData.repelVector = this.#getRepelVector(collisionVectors);
     }
 
     return collisionData;
+  }
+
+  #getRepelVector(collisionVectors){
+    let repelForceX = 0;
+    let repelForceY = 0;
+
+    collisionVectors.forEach((data)=>{
+      for(let i=0;i<data.length;i++){
+        const force = data[i].radius/data[i].distance;
+        repelForceX = repelForceX - data[i].xDist*force;
+        repelForceY = repelForceY - data[i].yDist*force;
+      }
+    });
+
+    //Add a random factor
+    repelForceX += (Math.random())-0.5;
+    repelForceY += (Math.random())-0.5;
+    return{repelForceX,repelForceY};
   }
 
   //Return function to check if a polygon contains a point using
