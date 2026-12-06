@@ -144,7 +144,7 @@ class ChunkRepository {
 
       const oldEndY = Math.min(
         this.#numChunksY, 
-        Math.ceil(oldCenterY - radius / CELL_SIZE));
+        Math.ceil(oldCenterY + radius / CELL_SIZE));
 
       for (let x = oldStartX; x < oldEndX; x++) {
         for (let y = oldStartY; y < oldEndY; y++) {
@@ -161,7 +161,7 @@ class ChunkRepository {
 
     const startY = Math.max(0, Math.floor(centerY - radius / CELL_SIZE));
 
-    const endY = Math.min(this.#numChunksY, Math.ceil(centerY - radius / CELL_SIZE));
+    const endY = Math.min(this.#numChunksY, Math.ceil(centerY + radius / CELL_SIZE));
 
     for (let x = startX; x < endX; x++) {
       for (let y = startY; y < endY; y++) {
