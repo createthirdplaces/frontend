@@ -19,7 +19,7 @@ export class Chunk {
     };
 
     const collidedTypes = new Set();
-    
+    const insidePolygons = new Set();
     this.#collisionMap.forEach((value, key) => {
       if (key !== id) {
 
@@ -37,7 +37,12 @@ export class Chunk {
         } else if(value.points){ 
 
           //Potential collision is with a polygon 
-          if(this.#polygonContains(value.points,xPos,yPos)){
+          let containsData = this.#polygonContains(value.points,radius,xPos,yPos);
+
+          if(!containsData.edgeCollision){
+            insidePolygons.add(value.entityType);
+          }
+          if(containsData.contains){
             collisionData.hasCollision = true;
             if(value.validDirections){
               collisionData.validDirections = value.validDirections;
@@ -52,7 +57,7 @@ export class Chunk {
     });
 
     disabledCollisions.forEach((value,key)=>{
-      if(collidedTypes.has(value) && collidedTypes.has(key)){
+      if(collidedTypes.has(value) && collidedTypes.has(key) && insidePolygons.has(key)){
         collidedTypes.delete(value);
       }
     });
@@ -69,7 +74,9 @@ export class Chunk {
 
   //Return function to check if a polygon contains a point using
   //Jordan curve theorem.
-  #polygonContains(points,xPos,yPos) {
+  #polygonContains(points,radius,xPos,yPos) {
+
+    let edgeCollision = false;
     let intersections = 0;
     for (let i = 0; i < points.length; i++) {
       const curPoint = points[i];
@@ -83,13 +90,25 @@ export class Chunk {
           (nextPoint.xPos - curPoint.xPos) / (nextPoint.yPos - curPoint.yPos);
         const intersectYDist = yPos - curPoint.yPos;
         const intersectX = curPoint.xPos + intersectYDist * xSlope;
+        const intersectXDist = intersectX - xPos;
 
-        if (intersectX > xPos) {
-          intersections++;
+        const angle = Math.atan(intersectYDist/intersectXDist);
+        const lineDist = intersectXDist*Math.sin(angle); 
+
+        if(Math.abs(lineDist)<=radius){
+          edgeCollision = true;
+        }
+
+        if (intersectX > xPos) { 
+            intersections++;      
         }
       }
     }
-    return intersections % 2 === 1;
+
+    return {
+      contains: intersections % 2 === 1,
+      edgeCollision: edgeCollision
+    }
   }
 
   removeFromChunk(id){
