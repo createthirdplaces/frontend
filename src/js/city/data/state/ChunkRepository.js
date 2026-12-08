@@ -67,7 +67,6 @@ class ChunkRepository {
     const collisionData = {
       canMove: true,
       hasCollision: false,
-      validDirections: [],
       repelVector:{
         repelForceX:0,
         repelForceY:0,
@@ -88,7 +87,6 @@ class ChunkRepository {
 
         collisionData.canMove = chunkCollisionData.canMove;
         collisionData.hasCollision = chunkCollisionData.hasCollision;
-        collisionData.validDirections = chunkCollisionData.validDirections;
 
         const repelVector = chunkCollisionData.repelVector;
         if(repelVector){
@@ -107,8 +105,6 @@ class ChunkRepository {
 
   updateCollisionMap({ entityType, id, radius, xPos, yPos}) {
 
-    const centerX = Math.floor(xPos / CELL_SIZE);
-    const centerY = Math.floor(yPos / CELL_SIZE);
 
     if (this.#coordinateMap.has(id)) {
 

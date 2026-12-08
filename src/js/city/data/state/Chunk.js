@@ -15,7 +15,6 @@ export class Chunk {
     const collisionData = {
       canMove: true,
       hasCollision: false,
-      validDirections: []
     };
 
     const collidedTypes = new Set();
@@ -60,9 +59,6 @@ export class Chunk {
           }
           if(containsData.contains){
             collisionData.hasCollision = true;
-            if(value.validDirections){
-              collisionData.validDirections = value.validDirections;
-            }
             collidedTypes.add(value.entityType);
             
           }
@@ -80,6 +76,10 @@ export class Chunk {
     disabledCollisions.forEach((value,key)=>{
       collidedTypes.delete(key);
       collisionVectors.delete(key);
+
+
+			console.log(key);
+			console.log(collidedTypes.size);
     });
 
     if(collidedTypes.size > 0) {
