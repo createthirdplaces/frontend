@@ -49,32 +49,19 @@ class ChunkRepository {
     return size;
   };
 
-
-  //Create chunks. The chunks should not overlap.
-  #createChunks(){
-
-    for (let x = 0; x < DISPLAY_WIDTH; x += CELL_SIZE) {
-      const col = [];
-      for (let y = 0; y < DISPLAY_HEIGHT; y += CELL_SIZE) {
-        col.push(new Chunk());
-      }
-      this.#chunkMap.push(col);
-    }
-  }
-
   getCollisionData({ id, radius, xPos, yPos}) {
 
-    const centerX = Math.floor(xPos / CELL_SIZE);
-    
-    const centerY = Math.floor(yPos / CELL_SIZE);
+    const {
+			startX,
+			endX,
+			startY,
+			endY
+		} = this.#getBoundingBoxLocs({
+						xPos,
+						yPos,
+						radius	
+					});
 
-    const startX = Math.max(0, Math.floor(centerX - radius / CELL_SIZE));
-
-    const endX = Math.min(this.#numChunksX, Math.ceil(centerX + radius / CELL_SIZE));
-
-    const startY = Math.max(0, Math.floor(centerY - radius / CELL_SIZE));
-
-    const endY = Math.min(this.#numChunksY, Math.ceil(centerY + radius / CELL_SIZE));
 
     const collisionData = {
       canMove: true,
@@ -223,6 +210,35 @@ class ChunkRepository {
   disableCollisionsForEntityType({disablingType,typeToDisable}){
     this.#disabledCollisions.set(disablingType,typeToDisable);
   }
+
+	//Create chunks. The chunks should not overlap.
+  #createChunks(){
+
+    for (let x = 0; x < DISPLAY_WIDTH; x += CELL_SIZE) {
+      const col = [];
+      for (let y = 0; y < DISPLAY_HEIGHT; y += CELL_SIZE) {
+        col.push(new Chunk());
+      }
+      this.#chunkMap.push(col);
+    }
+  }
+
+	#getBoundingBoxLocs({xPos,yPos,radius}){
+
+		const centerX = Math.floor(xPos / CELL_SIZE); 
+    const centerY = Math.floor(yPos / CELL_SIZE);
+
+		 const startX = Math.max(0, Math.floor(centerX - radius / CELL_SIZE));
+
+    const endX = Math.min(this.#numChunksX, Math.ceil(centerX + radius / CELL_SIZE));
+
+    const startY = Math.max(0, Math.floor(centerY - radius / CELL_SIZE));
+
+    const endY = Math.min(this.#numChunksY, Math.ceil(centerY + radius / CELL_SIZE));
+	
+	 	
+		return {startX,endX,startY,endY};
+	}
   
 }
 
