@@ -56,7 +56,8 @@ class ChunkRepository {
 			endX,
 			startY,
 			endY
-		} = this.#getBoundingBoxLocs({
+		} = 
+			this.#getBoundingBoxLocs({
 						xPos,
 						yPos,
 						radius	
@@ -110,28 +111,17 @@ class ChunkRepository {
     const centerY = Math.floor(yPos / CELL_SIZE);
 
     if (this.#coordinateMap.has(id)) {
-      const oldCenterX = Math.floor(this.#coordinateMap.get(id).xPos / CELL_SIZE);
-      const oldCenterY = Math.floor(this.#coordinateMap.get(id).yPos / CELL_SIZE);
 
-      //Delete old positions for collision map.
-      const oldStartX = Math.max(
-        0,
-        Math.floor(oldCenterX - radius / CELL_SIZE),
-      );
-
-      const oldEndX = Math.min(
-        this.#numChunksX,
-        Math.ceil(oldCenterX + radius / CELL_SIZE),
-      );
-
-      const oldStartY = Math.max(
-        0,
-        Math.floor(oldCenterY - radius / CELL_SIZE),
-      );
-
-      const oldEndY = Math.min(
-        this.#numChunksY, 
-        Math.ceil(oldCenterY + radius / CELL_SIZE));
+			const boundingLocs = this.#getBoundingBoxLocs(
+				{
+					xPos:this.#coordinateMap.get(id).xPos,
+					yPos:this.#coordinateMap.get(id).yPos,
+					radius	
+				});
+      const oldStartX = boundingLocs.startX;
+			const oldEndX = boundingLocs.endX;
+			const oldStartY = boundingLocs.startY;
+			const oldEndY = boundingLocs.endY;
 
       for (let x = oldStartX; x < oldEndX; x++) {
         for (let y = oldStartY; y < oldEndY; y++) {
@@ -142,13 +132,18 @@ class ChunkRepository {
 
     this.#coordinateMap.set(id, { entityType: entityType, xPos: xPos, yPos: yPos });
 
-    const startX = Math.max(0, Math.floor(centerX - radius / CELL_SIZE));
+		const newBoundingLocs = this.#getBoundingBoxLocs(
+		{
+			xPos:xPos,
+			yPos:yPos,
+			radius	
+		});
+    const startX = newBoundingLocs.startX;
+		const endX = newBoundingLocs.endX;
+		
+		const startY = newBoundingLocs.startY;
+		const endY = newBoundingLocs.endY;
 
-    const endX = Math.min(this.#numChunksX, Math.ceil(centerX + radius / CELL_SIZE));
-
-    const startY = Math.max(0, Math.floor(centerY - radius / CELL_SIZE));
-
-    const endY = Math.min(this.#numChunksY, Math.ceil(centerY + radius / CELL_SIZE));
 
     for (let x = startX; x < endX; x++) {
       for (let y = startY; y < endY; y++) {
