@@ -26,14 +26,14 @@ export class Chunk {
       if (key !== id) {
 
         let ignoreCollision = false;
-    
+   
         //Potential collision is with a circle.
         if(value.radius){
      
           const xDist = value.xPos - xPos;
           const yDist = value.yPos - yPos;
           const distance = Math.hypot(xDist,yDist);
-      
+     
           if(distance < radius + value.radius){
             collidedTypes.add(value.entityType);
             collisionData.hasCollision = true;
@@ -76,10 +76,6 @@ export class Chunk {
     disabledCollisions.forEach((value,key)=>{
       collidedTypes.delete(key);
       collisionVectors.delete(key);
-
-
-			console.log(key);
-			console.log(collidedTypes.size);
     });
 
     if(collidedTypes.size > 0) {
