@@ -85,9 +85,16 @@ class ChunkRepository {
           yPos:yPos
         })
 
+
+				if(chunkCollisionData.passableTypes.has("bridge")){
+					if(chunkCollisionData?.impassableTypes?.has("water")){	
+					//console.log(chunkCollisionData.collidedTypes);	
+				//	console.log(chunkCollisionData.impassableTypes);
+					}	
+				}
         collisionData.canMove = chunkCollisionData.canMove;
         collisionData.hasCollision = chunkCollisionData.hasCollision;
-
+				
         const repelVector = chunkCollisionData.repelVector;
         if(repelVector){
           collisionData.repelVector.repelForceX+=repelVector.repelForceX;

@@ -30,7 +30,7 @@ export function startSimulation() {
     }
   });
 
-  for (let i = 0; i < 1000; i++) {
+  for (let i = 0; i < 500; i++) {
     const spawnLoc = spawnCollisionDetector.generateEmptyPoint({
       height: DISPLAY_HEIGHT,
       width: DISPLAY_WIDTH,

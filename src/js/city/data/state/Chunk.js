@@ -15,6 +15,7 @@ export class Chunk {
     const collisionData = {
       canMove: true,
       hasCollision: false,
+			passableTypes: new Set()
     };
 
     const collidedTypes = new Set();
@@ -54,13 +55,14 @@ export class Chunk {
           //Potential collision is with a polygon 
           let containsData = this.#polygonContains(value.points,radius,xPos,yPos);
 
-          if(!containsData.edgeCollision){
+          if(!containsData.edgeCollision){  
             insidePolygons.add(value.entityType);
-          }
+					}
           if(containsData.contains){
+
+            insidePolygons.add(value.entityType);
             collisionData.hasCollision = true;
-            collidedTypes.add(value.entityType);
-            
+            collidedTypes.add(value.entityType);  
           }
         } else {
           console.error("Invalid collision");
@@ -68,21 +70,34 @@ export class Chunk {
       } 
     });
 
+		if(collidedTypes.has("water")&&collidedTypes.has("bridge")){
+			console.log(collidedTypes);
+		}
     disabledCollisions.forEach((value,key)=>{
 			value.forEach((entityType)=>{
 				if(collidedTypes.has(entityType) && collidedTypes.has(key) && insidePolygons.has(key)){
 					collidedTypes.delete(entityType);
+					collisionData.passableTypes.add(entityType);
+		
+					collisionData.hasDeleted = true;
+					collisionData.deletedType = entityType;
 				}
 			});
     
     });
     disabledCollisions.forEach((value,key)=>{
       collidedTypes.delete(key);
+			collisionData.passableTypes.add(key);
       collisionVectors.delete(key);
+
+			collisionData.hasDeleted = true;
     });
 		
+		collisionData.collidedTypes = collidedTypes;
+
     if(collidedTypes.size > 0) {
       collisionData.canMove = false;
+			collisionData.impassableTypes = collidedTypes;
       collisionData.repelVector = this.#getRepelVector(collisionVectors);
     }
 
