@@ -198,8 +198,12 @@ class ChunkRepository {
     }
   }
 
+	//TODO: Check for duplicates.
   disableCollisionsForEntityType({disablingType,typeToDisable}){
-    this.#disabledCollisions.set(disablingType,typeToDisable);
+		if(!this.#disabledCollisions.has(disablingType)){
+			this.#disabledCollisions.set(disablingType,[]);
+		}
+		this.#disabledCollisions.get(disablingType).push(typeToDisable);
   }
 
 	//Create chunks. The chunks should not overlap.

@@ -33,7 +33,7 @@ export class Chunk {
           const xDist = value.xPos - xPos;
           const yDist = value.yPos - yPos;
           const distance = Math.hypot(xDist,yDist);
-     
+				
           if(distance < radius + value.radius){
             collidedTypes.add(value.entityType);
             collisionData.hasCollision = true;
@@ -69,15 +69,18 @@ export class Chunk {
     });
 
     disabledCollisions.forEach((value,key)=>{
-      if(collidedTypes.has(value) && collidedTypes.has(key) && insidePolygons.has(key)){
-        collidedTypes.delete(value);
-      }
+			value.forEach((entityType)=>{
+				if(collidedTypes.has(entityType) && collidedTypes.has(key) && insidePolygons.has(key)){
+					collidedTypes.delete(entityType);
+				}
+			});
+    
     });
     disabledCollisions.forEach((value,key)=>{
       collidedTypes.delete(key);
       collisionVectors.delete(key);
     });
-
+		
     if(collidedTypes.size > 0) {
       collisionData.canMove = false;
       collisionData.repelVector = this.#getRepelVector(collisionVectors);
