@@ -127,8 +127,8 @@ class RandomUpdater {
     if(repelVector.isEnabled){
       const magnitude = Math.hypot(repelVector.repelForceX, repelVector.repelForceY);
 
-      velocityX += speed*0.1 * repelVector.repelForceX/magnitude;
-      velocityY += speed*0.1 * repelVector.repelForceY/magnitude;
+      velocityX += speed*1.1 * repelVector.repelForceX/magnitude;
+      velocityY += speed*1.1 * repelVector.repelForceY/magnitude;
     } 
 
     //Make a random direction change if no repel vector is defined.

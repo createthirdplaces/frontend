@@ -68,26 +68,22 @@ export class Chunk {
       } 
     });
 
-    let collisionsToDelete = new Set();
     disabledCollisions.forEach((value,key)=>{
 			value.forEach((entityType)=>{
 				if(collidedTypes.has(entityType) && collidedTypes.has(key) && insidePolygons.has(key)){
-				  //console.log("Hi");	
-          collidedTypes.delete(entityType);
 					collisionData.passableTypes.add(entityType);	
 					collisionData.hasDeleted = true;
 					collisionData.deletedType = entityType;
-          collisionsToDelete.add(key);
+          collidedTypes.delete(entityType);
 				}
 			});   
     });
 
 
-    collisionsToDelete.forEach((key)=>{
+    disabledCollisions.forEach((value,key)=>{
       collidedTypes.delete(key);
 			collisionData.passableTypes.add(key);
       collisionVectors.delete(key);
-
 			collisionData.hasDeleted = true;
     });
 		
@@ -124,8 +120,6 @@ export class Chunk {
   //Jordan curve theorem.
   #polygonContains(points,radius,xPos,yPos) {
 
-    //console.log("Checking contains for polygon:"+JSON.stringify(points));
-    //console.log(xPos+":"+yPos + "with size "+radius);
     let edgeCollision = false;
     let intersections = 0;
     for (let i = 0; i < points.length; i++) {
