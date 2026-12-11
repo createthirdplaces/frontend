@@ -198,7 +198,4 @@ export class ChunkTests {
     assertTrue(collisionData.canMove,"Can move is false");
 		assertTrue(collisionData.hasCollision,"No collision");
   }
-
-
-  //Test disabling type no collsiion
 }
