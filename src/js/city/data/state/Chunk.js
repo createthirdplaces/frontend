@@ -59,8 +59,6 @@ export class Chunk {
             insidePolygons.add(value.entityType);
 					}
           if(containsData.contains){
-
-            insidePolygons.add(value.entityType);
             collisionData.hasCollision = true;
             collidedTypes.add(value.entityType);  
           }
@@ -70,22 +68,22 @@ export class Chunk {
       } 
     });
 
-		if(collidedTypes.has("water")&&collidedTypes.has("bridge")){
-			console.log(collidedTypes);
-		}
+    let collisionsToDelete = new Set();
     disabledCollisions.forEach((value,key)=>{
 			value.forEach((entityType)=>{
 				if(collidedTypes.has(entityType) && collidedTypes.has(key) && insidePolygons.has(key)){
-					collidedTypes.delete(entityType);
-					collisionData.passableTypes.add(entityType);
-		
+				  //console.log("Hi");	
+          collidedTypes.delete(entityType);
+					collisionData.passableTypes.add(entityType);	
 					collisionData.hasDeleted = true;
 					collisionData.deletedType = entityType;
+          collisionsToDelete.add(key);
 				}
-			});
-    
+			});   
     });
-    disabledCollisions.forEach((value,key)=>{
+
+
+    collisionsToDelete.forEach((key)=>{
       collidedTypes.delete(key);
 			collisionData.passableTypes.add(key);
       collisionVectors.delete(key);
@@ -126,6 +124,8 @@ export class Chunk {
   //Jordan curve theorem.
   #polygonContains(points,radius,xPos,yPos) {
 
+    //console.log("Checking contains for polygon:"+JSON.stringify(points));
+    //console.log(xPos+":"+yPos + "with size "+radius);
     let edgeCollision = false;
     let intersections = 0;
     for (let i = 0; i < points.length; i++) {
@@ -155,6 +155,7 @@ export class Chunk {
       }
     }
 
+    //console.log("Edge collision:"+edgeCollision);
     return {
       contains: intersections % 2 === 1,
       edgeCollision: edgeCollision
