@@ -86,6 +86,9 @@ export class Entity {
     }, 1000 / moveUpdater.getUpdatesPerSecond());
   }
 
+  getId(){
+    return this.#id;
+  }
   //Defaults to display config for now, since that represents the physical
   //entity.
   getBoundingPolygon() {

@@ -68,17 +68,21 @@ class RandomUpdater {
     };
 
     const collisionData = collisionDetector.getCollisionData(collisionConfig);
+
+    let moveAngle = Math.atan(velocityX / Math.abs(velocityY));
+    const speed = Math.hypot(velocityX, velocityY);
+
+    if (velocityX < 0) {
+      moveAngle = Math.PI - moveAngle;
+    }
+
     if (collisionData.canMove) {
       const validDirections = collisionData.validDirections;
 
       let validDirection = true;
       //If the array of valid directions is empty, all directions are valid.
-      if (validDirections.length > 0) {
-        let moveAngle = Math.atan(velocityX / Math.abs(velocityY));
-        if (velocityX < 0) {
-          moveAngle = Math.PI - moveAngle;
-        }
-
+      if (false && validDirections.length > 0) {
+        
         let closestAngle = -1;
         let closestDiff = -1;
         for (let i = 0; i < validDirections.length; i++) {
@@ -89,8 +93,6 @@ class RandomUpdater {
             closestAngle = validDirections[i];
           }
         }
-
-        const speed = Math.hypot(velocityX, velocityY);
 
         if ((closestDiff * 180) / Math.PI > 1) {
           let updatedVelocityX = Math.cos(closestAngle) * speed;
@@ -120,21 +122,26 @@ class RandomUpdater {
         };
       }
     }
+ 
+    const repelVector = collisionData.repelVector;
+    if(repelVector.isEnabled){
+      const magnitude = Math.hypot(repelVector.repelForceX, repelVector.repelForceY);
 
-    velocityX = velocityX * -1;
-    velocityY = velocityY * -1;
+      velocityX += speed*0.1 * repelVector.repelForceX/magnitude;
+      velocityY += speed*0.1 * repelVector.repelForceY/magnitude;
+    } 
 
+    //Make a random direction change if no repel vector is defined.
+    else { 
+      moveAngle = moveAngle+(Math.random()-0.5);
+      velocityX = Math.cos(moveAngle) * speed;
+      velocityY = Math.sin(moveAngle) * speed;
+    }
     RandomUpdater.velocityX.set(id, velocityX);
     RandomUpdater.velocityY.set(id, velocityY);
-
-    collisionConfig.xPos = newX + velocityX;
-    collisionConfig.yPos = newY + velocityY;
-
-    collisionDetector.updateCollisionMap(collisionConfig);
-
     return {
-      xPos: collisionConfig.xPos,
-      yPos: collisionConfig.yPos,
+      xPos: xPos,
+      yPos: yPos,
     };
   }
 

@@ -1,16 +1,17 @@
 import { CANVAS_ID, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./Config.js";
-import { NO_MOVE_UPDATER } from "./data/move/NoMoveUpdater.js";
-import { PLACE_STORE, PLACE_UPDATER } from "./PlaceUpdater.js";
+import { CHUNK_REPOSITORY} from "/js/city/data/state/ChunkRepository.js";
+import { NO_MOVE_UPDATER } from "/js/city/data/move/NoMoveUpdater.js";
+import { PLACE_STORE, PLACE_UPDATER } from "/js/city/PlaceUpdater.js";
 import { PERSON_ENTITY } from "/js/city/data/EntityTypes.js";
-import { RANDOM_UPDATER } from "./data/move/RandomUpdater.js";
+import { RANDOM_UPDATER } from "/js/city/data/move/RandomUpdater.js";
 
-import { Entity } from "./data/Entity.js";
+import { Entity } from "/js/city/data/Entity.js";
 
-import { createCollisionDetector } from "./data/CollisionDetector.js";
-import { createDefaultCircleConfig } from "./render/lib/CircleDisplayConfig.js";
-import { createLogger } from "./Logger.js";
-import { createRiver } from "./data/WaterGenerator.js";
-import { init } from "./render/lib/CanvasRender.js";
+import { createCollisionService } from "/js/city/data/service/CollisionService.js";
+import { createDefaultCircleConfig } from "/js/city/render/lib/CircleDisplayConfig.js";
+import { createLogger } from "/js/city/Logger.js";
+import { createRiver } from "/js/city/data/WaterGenerator.js";
+import { init } from "/js/city/render/lib/CanvasRender.js";
 
 let entities = [];
 
@@ -22,9 +23,14 @@ export function startSimulation() {
     }),
   );
 
-  const spawnCollisionDetector = createCollisionDetector({ radius: 3 });
+  const spawnCollisionDetector = createCollisionService({ 
+    entityLocRepository: CHUNK_REPOSITORY,
+    config:{
+      radius: 3 
+    }
+  });
 
-  for (let i = 0; i < 1000; i++) {
+  for (let i = 0; i < 500; i++) {
     const spawnLoc = spawnCollisionDetector.generateEmptyPoint({
       height: DISPLAY_HEIGHT,
       width: DISPLAY_WIDTH,
@@ -46,7 +52,10 @@ export function startSimulation() {
 
     entities.push(
       new Entity({
-        collisionDetector: createCollisionDetector({ radius: 4 }),
+        collisionDetector: createCollisionService({
+          entityLocRepository: CHUNK_REPOSITORY,
+          config:{ radius: 4 }
+        }),
         displayConfig: config,
         entityType: PERSON_ENTITY,
         errorHandler: errorHandler,
