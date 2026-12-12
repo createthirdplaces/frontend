@@ -1,5 +1,6 @@
 import { CANVAS_ID, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "./Config.js";
-import { CHUNK_REPOSITORY} from "/js/city/data/state/ChunkRepository.js";
+import {createChunkRepository} from "/js/city/data/state/ChunkRepository.js";
+import {ChunkFactory} from "/js/city/data/state/Chunk.js"
 import { NO_MOVE_UPDATER } from "/js/city/data/move/NoMoveUpdater.js";
 import { PLACE_STORE, PLACE_UPDATER } from "/js/city/PlaceUpdater.js";
 import { PERSON_ENTITY } from "/js/city/data/EntityTypes.js";
@@ -16,8 +17,12 @@ import { init } from "/js/city/render/lib/CanvasRender.js";
 let entities = [];
 
 export function startSimulation() {
+
+  const CHUNK_REPOSITORY = createChunkRepository(new ChunkFactory());
+
   entities.concat(
     createRiver({
+      chunkRepository: CHUNK_REPOSITORY,
       mapHeight: DISPLAY_HEIGHT,
       mapWidth: DISPLAY_WIDTH,
     }),

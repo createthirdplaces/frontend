@@ -12,13 +12,15 @@
 
       import  {TestRunner} from '/test/lib/TestRunner.js';
       import {ChunkTests} from '/test/ChunkTests.js';
+      import {ChunkRepositoryTests} from '/test/ChunkRepositoryTests.js';
 
       import {PresentationComponent} from '/test/lib/places-js-min.js'; 
 
       customElements.define('presentation-component',PresentationComponent);
  
       const tests = [
-        new ChunkTests()
+        new ChunkTests(),
+        new ChunkRepositoryTests()
       ];
       
       window.addEventListener("load",()=>{

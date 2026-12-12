@@ -121,7 +121,6 @@ export class Chunk {
   //Jordan curve theorem.
   #polygonContains(points,radius,xPos,yPos) {
 
-    console.log(xPos+":"+yPos);
     let edgeCollision = false;
     let intersections = 0;
 
@@ -162,4 +161,11 @@ export class Chunk {
   removeFromChunk(id){
     this.#collisionMap.delete(id);
   }
+}
+
+export class ChunkFactory{
+  createChunk(){
+    return new Chunk();
+  }
+
 }

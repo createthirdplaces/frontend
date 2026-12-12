@@ -268,7 +268,6 @@ export class ChunkTests {
 
   testEntityNearBridgeEdge_bridgeHasOneThirtyFiveDegreeRotation(){
 
-    console.log("Test");
     const disabled = new Map();
 		disabled.set("bridge",["water"]);
 
@@ -289,9 +288,7 @@ export class ChunkTests {
 			points:RIVER_POINTS,
 			entityType:"water"
 		})
-
-   
-    console.log(bridgePoints);
+ 
     const collisionData = this.#chunk.getCollisionData({
       disabledCollisions:disabled,
       id:3,

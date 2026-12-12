@@ -1,13 +1,15 @@
-import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "/js/city/Config.js";
+import { CELL_SIZE, DISPLAY_HEIGHT, DISPLAY_WIDTH } from "../../Config.js";
 
 import {Chunk} from "./Chunk.js";
 //Partition the map into chunks. Each chunk shouold reperesent a distinct
 //region.
 
 class ChunkRepository {
-
-  #coordinateMap;
+ 
   #chunkMap;
+  #chunkFactory;
+  #coordinateMap;
+
 
   #disabledCollisions;
 
@@ -17,7 +19,9 @@ class ChunkRepository {
   #numChunksX;
   #numChunksY;
 
-  constructor(){
+  constructor(chunkFactory){
+
+    this.#chunkFactory = chunkFactory;
 
     this.#chunkMap = [];
     this.#coordinateMap = new Map();
@@ -85,13 +89,6 @@ class ChunkRepository {
           yPos:yPos
         })
 
-
-				if(chunkCollisionData.passableTypes.has("bridge")){
-					if(chunkCollisionData?.impassableTypes?.has("water")){	
-					//console.log(chunkCollisionData.collidedTypes);	
-				//	console.log(chunkCollisionData.impassableTypes);
-					}	
-				}
         collisionData.canMove = chunkCollisionData.canMove;
         collisionData.hasCollision = chunkCollisionData.hasCollision;
 				
@@ -219,7 +216,7 @@ class ChunkRepository {
     for (let x = 0; x < DISPLAY_WIDTH; x += CELL_SIZE) {
       const col = [];
       for (let y = 0; y < DISPLAY_HEIGHT; y += CELL_SIZE) {
-        col.push(new Chunk());
+        col.push(this.#chunkFactory.createChunk());
       }
       this.#chunkMap.push(col);
     }
@@ -244,5 +241,7 @@ class ChunkRepository {
   
 }
 
-export const CHUNK_REPOSITORY = new ChunkRepository();
+export function createChunkRepository(chunkFactory){
+  return new ChunkRepository(chunkFactory);
+}
 
