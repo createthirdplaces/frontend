@@ -61,6 +61,7 @@ export class Chunk {
           if(containsData.contains){
             collisionData.hasCollision = true;
             collidedTypes.add(value.entityType);  
+
           }
         } else {
           console.error("Invalid collision");
@@ -120,8 +121,10 @@ export class Chunk {
   //Jordan curve theorem.
   #polygonContains(points,radius,xPos,yPos) {
 
+    console.log(xPos+":"+yPos);
     let edgeCollision = false;
     let intersections = 0;
+
     for (let i = 0; i < points.length; i++) {
       const curPoint = points[i];
       const nextPoint = points[(i + 1) % points.length];
@@ -130,6 +133,7 @@ export class Chunk {
         (curPoint.yPos < yPos && nextPoint.yPos > yPos) ||
         (curPoint.yPos > yPos && nextPoint.yPos < yPos)
       ) {
+
         const xSlope =
           (nextPoint.xPos - curPoint.xPos) / (nextPoint.yPos - curPoint.yPos);
         const intersectYDist = yPos - curPoint.yPos;
@@ -149,7 +153,6 @@ export class Chunk {
       }
     }
 
-    //console.log("Edge collision:"+edgeCollision);
     return {
       contains: intersections % 2 === 1,
       edgeCollision: edgeCollision

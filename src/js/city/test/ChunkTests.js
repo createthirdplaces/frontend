@@ -1,5 +1,7 @@
 import {assertEquals, assertResult, assertTrue, createMock, observeCalls, TestRunner} from '/test/lib/TestRunner.js'
 
+import {createRotatedRectConfig} from '/render/lib/PolygonDisplayConfig.js';
+
 import {Chunk} from '/data/state/Chunk.js'
 
 const BRIDGE_POINTS_1 = [
@@ -84,7 +86,6 @@ export class ChunkTests {
 
   testEntityInsideRegularBridge_doesNotTouchEdge_noRiverCollision(){
 
-    console.log("Test");
     this.#chunk.addEntity(1,{
 			points:RIVER_POINTS,
 			xPos:255,
@@ -110,10 +111,8 @@ export class ChunkTests {
 			yPos:246
 		})
 
-    console.log("End test");
 		assertTrue(collisionData.canMove,"Can move is true");
 		assertTrue(collisionData.hasCollision,"Collision");
-
   }
 
 	testEntityInsideRegularBridge_touchEdge_hasRiverCollision(){
@@ -150,8 +149,6 @@ export class ChunkTests {
 
 		this.#chunk.addEntity(1,{
 			points:RIVER_POINTS,
-			xPos:255,
-			yPos:255,
 			entityType:"water"
 		})
 
@@ -180,8 +177,6 @@ export class ChunkTests {
   testEntity_onBridge_andBridgeIsDisablingType_noOtherEntities_canMove(){
     this.#chunk.addEntity(1,{
 			points:BRIDGE_POINTS_1,
-			xPos: 250,
-			yPos: 250,
 			entityType:"bridge"
 		});
     const disabled = new Map();
@@ -194,6 +189,116 @@ export class ChunkTests {
 			xPos:241,
 			yPos:241
 		})
+
+    assertTrue(collisionData.canMove,"Can move is false");
+		assertTrue(collisionData.hasCollision,"No collision");
+  }
+
+  testEntityNearBridgeEdge_bridgeHasFortyFiveDegreeRotation(){
+
+    const disabled = new Map();
+		disabled.set("bridge",["water"]);
+
+    const bridgePoints = createRotatedRectConfig({
+      angle:Math.PI/6,
+      length:100,
+      width: 10,
+      centerX: 250,
+      centerY: 250
+    }).points;
+
+    this.#chunk.addEntity(1,{
+      points:bridgePoints,
+      entityType:"bridge"
+    });
+
+		this.#chunk.addEntity(2,{
+			points:RIVER_POINTS,
+			entityType:"water"
+		})
+
+    
+    const collisionData = this.#chunk.getCollisionData({
+      disabledCollisions:disabled,
+      id:3,
+      radius:5,
+      xPos:252, //250+floor(1/sin(30)*5-5
+      yPos:250
+    });
+
+    assertTrue(collisionData.canMove,"Can move is false");
+		assertTrue(collisionData.hasCollision,"No collision");
+  }
+
+  testEntityNearBridgeEdge_bridgeHasSixtyDegreeRotation(){
+
+    const disabled = new Map();
+		disabled.set("bridge",["water"]);
+
+    const bridgePoints = createRotatedRectConfig({
+      angle:Math.PI/3,
+      length:100,
+      width: 10,
+      centerX: 250,
+      centerY: 250
+    }).points;
+
+    this.#chunk.addEntity(1,{
+      points:bridgePoints,
+      entityType:"bridge"
+    });
+
+		this.#chunk.addEntity(2,{
+			points:RIVER_POINTS,
+			entityType:"water"
+		})
+
+    
+    const collisionData = this.#chunk.getCollisionData({
+      disabledCollisions:disabled,
+      id:3,
+      radius:5,
+      xPos:250, //250+floor(1/sin(60)*5-5
+      yPos:250
+    });
+
+    assertTrue(collisionData.canMove,"Can move is false");
+		assertTrue(collisionData.hasCollision,"No collision");
+  }
+
+  testEntityNearBridgeEdge_bridgeHasOneThirtyFiveDegreeRotation(){
+
+    console.log("Test");
+    const disabled = new Map();
+		disabled.set("bridge",["water"]);
+
+    const bridgePoints = createRotatedRectConfig({
+      angle:4*Math.PI/6,
+      length:100,
+      width: 10,
+      centerX: 250,
+      centerY: 250
+    }).points;
+
+    this.#chunk.addEntity(1,{
+      points:bridgePoints,
+      entityType:"bridge"
+    });
+
+		this.#chunk.addEntity(2,{
+			points:RIVER_POINTS,
+			entityType:"water"
+		})
+
+   
+    console.log(bridgePoints);
+    const collisionData = this.#chunk.getCollisionData({
+      disabledCollisions:disabled,
+      id:3,
+      radius:5,
+      xPos:251, //250+floor(1/sin(45)*5-5
+      yPos:250
+    });
 
     assertTrue(collisionData.canMove,"Can move is false");
 		assertTrue(collisionData.hasCollision,"No collision");
