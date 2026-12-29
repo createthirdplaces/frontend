@@ -1,11 +1,15 @@
 import {PAGE_LIST} from "./PageList.js";
 
+const IGNORE_LIST = ["js","partials"];
+
 const parseFile = (text)=>{
   const parser = new DOMParser();
 
   const doc = parser.parseFromString(text,"text/html");
 
   const pageContent = doc.querySelector("body").textContent;
+
+  const title = doc.title
 
   //Convert word list to set and back to remove
   //duplicates and invalid words.
@@ -28,32 +32,51 @@ const parseFile = (text)=>{
   }
   
   return {
-    words:Array.from(wordSet)
+    words:Array.from(wordSet),
+    title: title
   }
 }
+
 export async function createIndex(){
 
   const indexData = {};
   for(let i=0;i<PAGE_LIST.length;i++){
     const page = PAGE_LIST[i];
-    const url = `http://localhost:8080/${page}`
-    try {
-      const response = await fetch(url);
 
-      if(!response.ok){
-        throw Error(`Response status: ${response.status}`);
+    let ignorePage = false;
+    for(let j=0;j<IGNORE_LIST.length;j++){
+      if(page.startsWith(IGNORE_LIST[j])){
+        ignorePage = true;
+        break;
       }
+    }
 
-      const text = await response.text();
-      const wordData = parseFile(text);
+    if(!ignorePage){
+      const url = `http://localhost:8080/${page}`
+      try {
+        const response = await fetch(url);
 
-      indexData[page]=wordData;
+        if(!response.ok){
+          throw Error(`Response status: ${response.status}`);
+        }
 
-    } catch(error){
-      console.error(error.message);
+        const text = await response.text();
+        const wordData = parseFile(text);
+
+        indexData[page]=wordData;
+
+      } catch(error){
+        console.error(error.message);
+      }
     }
   }
-  return indexData;
+
+  return {
+    "data":indexData,
+    "tokens":[]
+  }
+
+
 }
 
 createIndex();

@@ -17,8 +17,65 @@ export class CreateIndexTests {
   getName() {
     return "create-index-tests";
   }
-  
- async testCreateIndex(){
+
+  verifyIgnoreDirectory(index,directoryName){
+    const keys = Object.keys(index);
+
+    let directoryIgnored = true;
+    keys.forEach((key)=>{
+      directoryIgnored = directoryIgnored && !key.startsWith(directoryName);
+    });
+    assertTrue(directoryIgnored, "Index contains directory:"+directoryName);
+  }
+
+  verifyTitles(index){
+    const keys = Object.keys(index);
+
+    let missingTitle = false;
+    
+    keys.forEach((key)=>{
+
+      const pageMissingTitle = !(index[key]?.title.length >0);
+      missingTitle = missingTitle || pageMissingTitle
+
+      if(pageMissingTitle){
+        console.log("Missing title for page:"+key);
+      }
+    });
+
+    assertTrue(!missingTitle,"Index is missing title");
+  }
+
+  /*
+   * Verifies that words have been tokenized correctly. The tokens should
+   * represent words in alphabetical order
+   */
+  verifyTokenizeIndex(index){
+    
+    const tokens = index["tokens"];
+    assertTrue(tokens !== null  && tokens !== undefined,"Tokens not defined");
+    
+    assertTrue(tokens.length>0,"No tokens");
+
+    const keys = Object.keys(index.data);
+
+    for(let i=0;i<keys.length;i++){
+
+      const words = index.data[keys[i]].split(",");
+     
+      const decoded = [];
+      for(let j=0;j<words.length;j++){
+        const wordToken = parseInt(words[j]);
+        assertTrue(wordToken < tokens.length,wordToken);
+
+        decoded.push(tokens[wordToken]);
+      }
+      
+      assertEquals(decoded, decoded.toSorted());
+    }
+  }
+
+  async testCreateIndex(){
   
     const index = await createIndex(); 
    
@@ -49,6 +106,10 @@ export class CreateIndexTests {
       }
     });
 
+    this.verifyIgnoreDirectory(index,"partials");
+    this.verifyTitles(index);
+    this.verifyTokenizeIndex(index);
+
     assertTrue(keys.length>0,"Index is missing data");
     assertEquals(keys.length,validLinks,"Invalid links for index");
     assertTrue(wordCount>0,"No words found");
@@ -56,7 +117,9 @@ export class CreateIndexTests {
 
     let indexContents = JSON.stringify(index);
     indexContents = `export const INDEX=${indexContents}`
-    const blob = new Blob([JSON.stringify(index)], { type: 'text/js' });
+    
+    console.log(indexContents.length);
+    const blob = new Blob([JSON.stringify(indexContents)], { type: 'text/js' });
     
     const url = URL.createObjectURL(blob);
     
