@@ -2284,13 +2284,30 @@ export function assertTrue(result, message) {
 }
 
 export function assertEquals(first, second, message) {
-  if (first === second) {
+  
+  if(Array.isArray(first) && Array.isArray(second)){
+    if(first.length !== second.length){
+      throw new Error(message ?? `Arrays are not the same length`);
+    }
+    let notEqual = [];
+    for(let i=0;i<first.length;i++){
+      if(first[i] !== second[i]){
+        notEqual.push(i);
+      }
+    }
+    if(notEqual.length > 0){
+      throw new Error(`Elements are different at ${notEqual.join(",")}`);
+    }
+    return;
+  }
+  else if (first === second) {
     TestRunner.saveResultToTest({
       isPass: true,
     });
-  } else {
-    throw new Error(message ?? `${first}\n${second}`);
+    return;
   }
+
+  throw new Error(message ?? `${first}\n${second}`);
 }
 
 export function assertObjectHasFields(result, fields, message) {

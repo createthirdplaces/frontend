@@ -1,8 +1,19 @@
 import {PAGE_LIST} from "./PageList.js";
 
 const IGNORE_LIST = ["js","partials"];
+const SKIP_WORDS = new Set([
+  "a",
+  "an",
+  "and",
+  "as",
+  "at",
+  "are",
+  "by",
+  "or",
+  "the"
+]);
 
-const parseFile = (text)=>{
+const parseFile = (text,tokenList, tokenMap)=>{
   const parser = new DOMParser();
 
   const doc = parser.parseFromString(text,"text/html");
@@ -20,24 +31,50 @@ const parseFile = (text)=>{
     wordList=wordList.concat(lines[i].split(" "));
   }
 
-  const wordSet = new Set();
-  
+  for(let i=0;i<wordList.length;i++){
+    wordList[i] = wordList[i].replace(/[^0-9a-z]/gi, '').toLowerCase();
+  }
+  wordList.sort();
+
+  const wordTokens = [];
+  const wordTokenSet = new Set(); 
+
   for(let i=0;i<wordList.length;i++){
     let wordToAdd = wordList[i];
 
-    wordToAdd = wordToAdd.replace(/[^0-9a-z]/gi, '');
-    if(wordToAdd.length>0){
-      wordSet.add(wordToAdd);
+    if(!SKIP_WORDS.has(wordToAdd) && wordToAdd.length>0 && Number.isNaN(parseInt(wordToAdd))){
+
+      let token;
+      if(!tokenMap.has(wordToAdd)){
+        tokenList.push(wordToAdd);
+        token = tokenList.length - 1;
+
+        wordTokens.push(token);
+        tokenMap.set(wordToAdd,token);
+
+      } else {
+        token = tokenMap.get(wordToAdd);
+
+        if(!wordTokenSet.has(token)){
+          wordTokens.push(token);  
+        }
+      }
+      
+      wordTokenSet.add(token);
     }
   }
-  
+
+
   return {
-    words:Array.from(wordSet),
+    words: wordTokens.join(","),
     title: title
   }
 }
 
 export async function createIndex(){
+
+  const tokenList = [];
+  const tokenMap = new Map();
 
   const indexData = {};
   for(let i=0;i<PAGE_LIST.length;i++){
@@ -61,9 +98,11 @@ export async function createIndex(){
         }
 
         const text = await response.text();
-        const wordData = parseFile(text);
+        const wordData = parseFile(text,tokenList,tokenMap);
 
-        indexData[page]=wordData;
+        if(wordData.words.length > 0){ 
+          indexData[page]=wordData;
+        }
 
       } catch(error){
         console.error(error.message);
@@ -73,9 +112,8 @@ export async function createIndex(){
 
   return {
     "data":indexData,
-    "tokens":[]
+    "tokens":tokenList
   }
-
 
 }
 

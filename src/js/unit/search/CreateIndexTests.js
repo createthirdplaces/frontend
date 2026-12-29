@@ -53,42 +53,51 @@ export class CreateIndexTests {
   verifyTokenizeIndex(index){
     
     const tokens = index["tokens"];
-    assertTrue(tokens !== null  && tokens !== undefined,"Tokens not defined");
-    
+
+    assertTrue(tokens !== null  && tokens !== undefined,"Tokens not defined");  
     assertTrue(tokens.length>0,"No tokens");
 
     const keys = Object.keys(index.data);
 
     for(let i=0;i<keys.length;i++){
 
-      const words = index.data[keys[i]].split(",");
-     
       const decoded = [];
+      const key = keys[i];
+      const words = index.data[key].words.split(",");
+   
       for(let j=0;j<words.length;j++){
-        const wordToken = parseInt(words[j]);
-        assertTrue(wordToken < tokens.length,wordToken);
 
+        const wordToken = parseInt(words[j]);
+        assertTrue(wordToken < tokens.length,`Invalid word token ${words[j]}`);
         decoded.push(tokens[wordToken]);
       }
+     
+      const decodedSet = new Set(decoded);
       
-      assertEquals(decoded, decoded.toSorted());
+      assertEquals(decodedSet.size,words.length,`
+        Duplicate words for ${key}
+        Expected: ${decoded.size}
+        Actual: ${words.length}
+      `);
+
+      const sorted = decoded.toSorted();
+      assertEquals(decoded, sorted);
     }
   }
 
   async testCreateIndex(){
   
     const index = await createIndex(); 
-   
-    console.log(JSON.stringify(index));
+    const indexData = index.data; 
    
     let invalidWord = false;
     let validLinks = 0;
     let wordCount = 0;
    
-    const keys = Object.keys(index);
+    const keys = Object.keys(indexData);
     keys.forEach((key)=>{
 
-      const value = index[key];
+      const value = indexData[key];
       if(key.endsWith(".html")){
         validLinks++;
       } else {
@@ -106,8 +115,9 @@ export class CreateIndexTests {
       }
     });
 
-    this.verifyIgnoreDirectory(index,"partials");
-    this.verifyTitles(index);
+    this.verifyIgnoreDirectory(indexData,"partials");
+    this.verifyTitles(indexData);
+
     this.verifyTokenizeIndex(index);
 
     assertTrue(keys.length>0,"Index is missing data");
@@ -117,12 +127,13 @@ export class CreateIndexTests {
 
     let indexContents = JSON.stringify(index);
     indexContents = `export const INDEX=${indexContents}`
-    
+   
+    console.log(JSON.stringify(index.tokens));
+
     console.log(indexContents.length);
     const blob = new Blob([JSON.stringify(indexContents)], { type: 'text/js' });
     
-    const url = URL.createObjectURL(blob);
-    
+    const url = URL.createObjectURL(blob); 
     const a = document.createElement('a');
     
     a.href = url;
