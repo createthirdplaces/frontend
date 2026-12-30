@@ -21,7 +21,17 @@ export class SearchTests {
     return "search-tests";
   }
  
-  testSearchValidResult(){
+  testSearchValidResult_Singular(){
+
+    const results = this.#searchService.search({
+      searchText:"component"
+    });
+
+    assertTrue(results.length>0, "No results");
+    assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"missing result");
+  }
+
+  testSearchValidResult_Plural(){
 
     const results = this.#searchService.search({
       searchText:"components"
@@ -61,7 +71,25 @@ export class SearchTests {
     assertTrue(this.#resultUrlHas(results,"tech/placesjs"),"Missing result");
     assertTrue(this.#resultUrlHas(results,"events"),"Missing result");
   }
- 
+
+  testSearchPerformance(){
+
+    const numSearches = 10;
+    const start = Date.now();
+
+    for(let i=0;i<numSearches;i++){
+      const results = this.#searchService.search({
+        searchText:"event"
+      });
+
+      assertTrue(results.length>0, "No results");
+    }
+   
+    const avgTime = (Date.now()-start)/numSearches;
+    console.log("Average search time:"+avgTime + " miliseconds");
+    assertTrue(avgTime < 100, `Slow search time of ${avgTime} miliseconds`);
+  }
+
   #resultUrlHas(results,str){
     for(let i=0;i<results.length;i++){
       if(results[i].url.includes(str)){

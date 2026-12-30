@@ -2430,7 +2430,7 @@ export function init (config){
           <div>
             <a 
               display="{mainPageLink}"
-              href="test.html"
+              href="index.html"
             >
               Show all tests
             </a>

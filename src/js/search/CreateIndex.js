@@ -301,7 +301,7 @@ export async function createIndex(){
 
   console.log("Showing common words"); 
   freqCount.forEach((value,key)=>{
-    if(value>100){
+    if(value>500){
       console.log(key+":"+value);
     }
   });
