@@ -6,11 +6,11 @@ import {
   TestRunner,
 } from "../../test/lib/Test.js";
 
-import {createIndex} from "../../search/CreateIndex.js";
+import {dictionaryWords,createIndex} from "../../search/CreateIndex.js";
+
 
 export class CreateIndexTests {
-
-  
+ 
   constructor() {
   }
 
@@ -46,6 +46,38 @@ export class CreateIndexTests {
     assertTrue(!missingTitle,"Index is missing title");
   }
 
+  verifyNoDuplicateWordsDifferentForms(tokens) {
+    const sorted = tokens.toSorted();
+   
+    let duplicate = false;
+    for(let i=0;i<tokens.length-1;i++){
+
+
+      if(tokens[i].endsWith("s") && !tokens[i].endsWith("ss")){
+
+        const singular = tokens[i].substring(0,tokens[i].length-1);
+        if(dictionaryWords.has(singular)){
+
+          console.log(tokens[i]);
+          console.log(singular);
+          console.log("Plural duplicate");
+          duplicate = true;
+        } 
+      }
+
+      if(tokens[i].endsWith("ing") ){
+        const base = tokens[i].substring(0,tokens[i].length-3);
+        if(dictionaryWords.has(base)){
+          console.log("ing duplicate");
+          console.log(tokens[i]);
+          console.log(base);
+          duplicate = true;
+        }
+      }
+    }
+
+    assertTrue(!duplicate, "Different forms of same word");
+  }
   /*
    * Verifies that words have been tokenized correctly. The tokens should
    * represent words in alphabetical order
@@ -117,8 +149,8 @@ export class CreateIndexTests {
 
     this.verifyIgnoreDirectory(indexData,"partials");
     this.verifyTitles(indexData);
-
     this.verifyTokenizeIndex(index);
+    this.verifyNoDuplicateWordsDifferentForms(index.tokens);
 
     assertTrue(keys.length>0,"Index is missing data");
     assertEquals(keys.length,validLinks,"Invalid links for index");
@@ -128,10 +160,9 @@ export class CreateIndexTests {
     let indexContents = JSON.stringify(index);
     indexContents = `export const INDEX=${indexContents}`
    
-    console.log(JSON.stringify(index.tokens));
-
     console.log(indexContents.length);
-    const blob = new Blob([JSON.stringify(indexContents)], { type: 'text/js' });
+    console.log(JSON.stringify(index.tokens.toSorted()));
+    const blob = new Blob([indexContents], { type: 'text/js' });
     
     const url = URL.createObjectURL(blob); 
     const a = document.createElement('a');

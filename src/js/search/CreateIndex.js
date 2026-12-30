@@ -1,24 +1,120 @@
+import {dictionary} from "./../dictionary.js";
+
+import {SPECIAL_FORM_MAP} from "./SpecialForms.js";
 import {PAGE_LIST} from "./PageList.js";
 
 const IGNORE_LIST = ["js","partials"];
+
 const SKIP_WORDS = new Set([
   "a",
+  "aa",
+  "about",
   "an",
   "and",
+  "also",
   "as",
   "at",
   "are",
+  "be",
+  "become",
+  "but",
+  "bring",
+  "bringing",
+  "brows",
+  "browse",
+  "browsing",
   "by",
+  "can",
+  "clos",
+  "close",
+  "closed",
+  "closes",
+  "closing",
+  "could",
+  "do",
+  "for",
+  "from",
+  "get",
+  "good",
+  "great",
+  "go",
+  "ha",
+  "had",
+  "has",
+  "have",
+  "how",
+
+  "i",
+  "if",
+  "in",
+  "into",
+  "is",
+  "it",
+  "large",
+  "less",
+
+  "many",
+  "me",
+  "more",
+  "my",
+  "not",
+  "of",
+  "on",
+  "other",
   "or",
-  "the"
+  "people",
+  "see",
+  "some",
+  "should",
+  "take",
+  "that",
+  "the",
+  "these",
+  "their",
+  "them",
+  "then",
+  "there",
+  "they",
+  "thing",
+  "this",
+  "to",
+
+  "us",
+  "using",
+  "up",
+
+  "very",
+  "wa",
+  "was",
+  "we",
+  "were",
+  "what",
+  "where",
+  "when",
+  "which",
+  "who",
+  "will",
+  "with",
+  "would"
 ]);
 
-const parseFile = (text,tokenList, tokenMap)=>{
-  const parser = new DOMParser();
+let freqCount = new Map();
 
+const SKIP_SELECTOR = ".skip-search";
+export const dictionaryWords = new Set(Object.keys(dictionary));
+
+const getWordsFromFile = (text) =>{
+
+  const parser = new DOMParser();
   const doc = parser.parseFromString(text,"text/html");
 
-  const pageContent = doc.querySelector("body").textContent;
+  const body = doc.querySelector("body");
+  const skipSections = body.querySelectorAll(SKIP_SELECTOR)
+  skipSections.forEach((section)=>{
+    section.innerHTML="";
+  });
+    
+  const pageContent = body.textContent;
 
   const title = doc.title
 
@@ -32,8 +128,37 @@ const parseFile = (text,tokenList, tokenMap)=>{
   }
 
   for(let i=0;i<wordList.length;i++){
-    wordList[i] = wordList[i].replace(/[^0-9a-z]/gi, '').toLowerCase();
+
+    const prevWord = wordList[i];  
+    //Remove text from invalid words. 
+    if(wordList[i].includes(".") && !wordList[i].endsWith(".")){
+      wordList[i]= "";
+    }
+
+    if(wordList[i].includes("/") ||
+       wordList[i].includes(":") ||
+       wordList[i].includes("(") ||
+       wordList[i].includes(")") ||
+       wordList[i].includes("#") ||
+       wordList[i].includes("-") ||
+       wordList[i].includes("=") ||
+       wordList[i].includes("@") ||
+       wordList[i].includes("_")
+    ){
+      wordList[i]=""; 
+    }
+    wordList[i] = wordList[i].replace(/[^a-z]/gi, '').toLowerCase();  
   }
+
+  return {
+    wordList:wordList,
+    title:title
+  }
+}
+
+const parseFile = (data,tokenList, tokenMap)=>{
+
+  const {wordList,title} = data;
   wordList.sort();
 
   const wordTokens = [];
@@ -41,8 +166,14 @@ const parseFile = (text,tokenList, tokenMap)=>{
 
   for(let i=0;i<wordList.length;i++){
     let wordToAdd = wordList[i];
-
+ 
     if(!SKIP_WORDS.has(wordToAdd) && wordToAdd.length>0 && Number.isNaN(parseInt(wordToAdd))){
+
+      if(!freqCount.has(wordToAdd)){
+        freqCount.set(wordToAdd,1);
+      } else {
+        freqCount.set(wordToAdd,freqCount.get(wordToAdd)+1);
+      }
 
       let token;
       if(!tokenMap.has(wordToAdd)){
@@ -64,11 +195,54 @@ const parseFile = (text,tokenList, tokenMap)=>{
     }
   }
 
-
   return {
     words: wordTokens.join(","),
     title: title
   }
+}
+
+const removeOtherForms = (pageData)=>{
+ 
+  const wordSet = new Set();
+  for(let i=0;i<pageData.length;i++){
+   
+    const words = pageData[i].wordData.wordList;
+    for(let j=0;j<words.length;j++){
+      wordSet.add(words[j]);
+    }
+  }
+
+  for(let i=0;i<pageData.length;i++){
+    
+    const words = pageData[i].wordData.wordList;
+    for(let j=0;j<words.length;j++){
+
+      if(words[j] in SPECIAL_FORM_MAP){
+        words[j] = SPECIAL_FORM_MAP[words[j]]
+      }
+      else if(words[j].endsWith("ings")){
+        const singular = words[j].substring(0,words[j].length-4);
+        if(dictionaryWords.has(singular)){
+          words[j]=singular;
+        }
+      }
+
+      else if(words[j].endsWith("s") && !words[j].endsWith("ss")){
+        const singular = words[j].substring(0,words[j].length-1);
+        if(dictionaryWords.has(singular)){
+          words[j]=singular;
+        }
+      }
+      else if(words[j].endsWith("ing")){
+
+        const base = words[j].substring(0,words[j].length-3);
+        if(dictionaryWords.has(base)){
+          words[j]=base;
+        }
+      }
+    }
+  }
+  
 }
 
 export async function createIndex(){
@@ -77,6 +251,9 @@ export async function createIndex(){
   const tokenMap = new Map();
 
   const indexData = {};
+
+  const pageData = [];
+
   for(let i=0;i<PAGE_LIST.length;i++){
     const page = PAGE_LIST[i];
 
@@ -98,18 +275,36 @@ export async function createIndex(){
         }
 
         const text = await response.text();
-        const wordData = parseFile(text,tokenList,tokenMap);
-
-        if(wordData.words.length > 0){ 
-          indexData[page]=wordData;
-        }
-
-      } catch(error){
+        
+        const wordData = getWordsFromFile(text);
+        pageData.push({
+          wordData:wordData,
+          page:page
+        })
+      }
+      catch(error){
         console.error(error.message);
       }
     }
   }
 
+  removeOtherForms(pageData);
+
+  for(let i=0;i<pageData.length;i++){
+
+    const wordData =  parseFile(pageData[i].wordData,tokenList,tokenMap);
+      
+    if(wordData.words.length > 0){ 
+      indexData[pageData[i].page]=wordData;
+    }
+  }
+
+  console.log("Showing common words"); 
+  freqCount.forEach((value,key)=>{
+    if(value>100){
+      console.log(key+":"+value);
+    }
+  });
   return {
     "data":indexData,
     "tokens":tokenList
