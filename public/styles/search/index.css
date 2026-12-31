@@ -1,3 +1,7 @@
 #main-container {
   visibility:hidden;
 }
+
+#search-results-header:not(:has(+ul > li)) {
+  display:none;
+}

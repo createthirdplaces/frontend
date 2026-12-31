@@ -884,6 +884,11 @@ class DataStore {
 		for(let i=0; i < this.#updateCallbacks.length; i++){
 			this.#updateCallbacks[i](structuredClone(this.#storeData));
 		}
+
+    if(this.#dataStoreSubscribers){
+      this.#updateDataStoreSubscribers(storeUpdates);	
+    }		
+    
   }
 
   /**
@@ -970,34 +975,38 @@ class DataStore {
       }
 
 			if(this.#dataStoreSubscribers){
-				this.#dataStoreSubscribers.forEach((fieldName, subscriber)=>{
-
-          const selector = this.#dataStoreSubscriberSelectors.get(subscriber);
-          
-          let storeUpdate = structuredClone(response);
-
-          if(selector){
-            storeUpdate = selector(storeUpdate);
-          }
-
-          if(!storeUpdate){
-            storeUpdate = {};
-          }
-
-          if(fieldName){
-            subscriber.updateStoreData({
-              [fieldName]: storeUpdate
-            });
-          } else {
-            subscriber.updateStoreData(storeUpdate);
-          }
-				});
+			  this.#updateDataStoreSubscribers(response);	
 			}					
       return response;
     }
 
     const data = await Promise.resolve(this.#pendingFetch);
     return data; 
+  }
+
+  #updateDataStoreSubscribers(response){
+  	this.#dataStoreSubscribers.forEach((fieldName, subscriber)=>{
+
+        const selector = this.#dataStoreSubscriberSelectors.get(subscriber);
+        
+        let storeUpdate = structuredClone(response);
+
+        if(selector){
+          storeUpdate = selector(storeUpdate);
+        }
+
+        if(!storeUpdate){
+          storeUpdate = {};
+        }
+
+        if(fieldName){
+          subscriber.updateStoreData({
+            [fieldName]: storeUpdate
+          });
+        } else {
+          subscriber.updateStoreData(storeUpdate);
+        }
+    });
   }
 
   unsubscribeComponent(subscriber) {
