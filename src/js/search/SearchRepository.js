@@ -1,4 +1,4 @@
-import {INDEX} from "./Index.js"
+import {INDEX} from "./index/Index.js"
 
 const PLURALS = new Set([
   "components"

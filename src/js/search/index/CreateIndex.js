@@ -1,4 +1,4 @@
-import {dictionary} from "./../dictionary.js";
+import {dictionary} from "./../../dictionary.js";
 
 import {SPECIAL_FORM_MAP} from "./SpecialForms.js";
 import {PAGE_LIST} from "./PageList.js";

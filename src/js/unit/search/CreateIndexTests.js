@@ -6,7 +6,7 @@ import {
   TestRunner,
 } from "../../test/lib/Test.js";
 
-import {dictionaryWords,createIndex} from "../../search/CreateIndex.js";
+import {dictionaryWords,createIndex} from "../../search/index/CreateIndex.js";
 
 
 export class CreateIndexTests {
