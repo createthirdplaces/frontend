@@ -12,6 +12,7 @@
     <script type="module"> 
       import {PresentationComponent} from "/js/shared/lib/places-js-v0-1-2.js";
       import {SearchFormComponent} from "/js/search/SearchFormComponent.js"
+      import {SEARCH_STATUS_STORE} from "/js/search/SearchResultStore.js";
 
       customElements.define("presentation-component",PresentationComponent);
       customElements.define("search-form-component",SearchFormComponent);
@@ -56,12 +57,24 @@
       </search-form-component>
 
       <presentation-component
-        data-store="search-result-store"
+        data-store="search-component-store"
       >
-          <ul data-template>
-            <li>
-              <a href="{url}">{name}</a></li>
-          </ul>
+        <h2 id="search-results-header">Search results</h2>
+        <ul data-template>
+          <li>
+            <a href="{url}">{title}</a></li>
+        </ul>
+      </presentation-component>
+
+      <br>
+      <presentation-component
+        data-store="search-status-store"
+      >
+        <div data-template>
+          <div>
+            <span>{message}</span>
+          </div>
+        </div>
       </presentation-component>
 	  </div> 
 	{{>footer}}
