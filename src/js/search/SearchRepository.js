@@ -100,10 +100,10 @@ export class SearchRepository {
     });
 
     titleMatches.sort((a,b)=>{
-      if(a.pageRank > b.pageRank){
+      if(a.rank > b.rank){
         return -1;
       } 
-      if(a.pageRank < b.pageRank){
+      if(a.rank < b.rank){
         return 1;
       }
       return 0;
