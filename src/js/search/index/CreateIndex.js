@@ -1,9 +1,15 @@
 import {dictionary} from "./../../dictionary.js";
+import {rankPages} from "./PageRank.js";
 
 import {SPECIAL_FORM_MAP} from "./SpecialForms.js";
 import {PAGE_LIST} from "./PageList.js";
 
 const IGNORE_LIST = ["js","partials"];
+const NAVBAR_LINKS = new Set([
+  "about.html",
+  "search/index.html",
+  "index.html"
+]);
 
 const SKIP_WORDS = new Set([
   "a",
@@ -113,7 +119,23 @@ const getWordsFromFile = (text) =>{
   skipSections.forEach((section)=>{
     section.innerHTML="";
   });
-    
+  
+  const linkData = new Set();
+  const links = doc.querySelectorAll("a");
+  links.forEach((link)=>{
+    let href = link.href;
+    if(href.startsWith("http://")){
+      href = href.split("http://")[1];
+    }
+    if(href.startsWith("https://")){
+      href = href.split("https://")[1];
+    }
+    if(href.startsWith("localhost:8080/")){
+      href = href.split("localhost:8080/")[1];
+    }
+    linkData.add(href);
+  });
+
   const pageContent = body.textContent;
 
   const title = doc.title
@@ -151,6 +173,7 @@ const getWordsFromFile = (text) =>{
   }
 
   return {
+    links:linkData,
     wordList:wordList,
     title:title
   }
@@ -199,6 +222,31 @@ const parseFile = (data,tokenList, tokenMap)=>{
     words: wordTokens.join(","),
     title: title
   }
+}
+
+const computePageRank = ({pageSet,pageData}) => {
+
+  const linkData = {};
+
+  pageData.forEach((item)=>{
+
+    linkData[item.page] = new Set(NAVBAR_LINKS);
+  
+    item.wordData.links.forEach((link)=>{
+      if(pageSet.has(link)){
+        linkData[item.page].add(link);
+      }
+    });
+
+    linkData[item.page] = Array.from(linkData[item.page]);
+  });
+
+  const rankData = rankPages(linkData);
+
+  Object.keys(rankData).forEach((key)=>{
+    rankData[key] = rankData[key]*1000;
+  });
+  return rankData;
 }
 
 const removeOtherForms = (pageData)=>{
@@ -277,6 +325,7 @@ export async function createIndex(){
         const text = await response.text();
         
         const wordData = getWordsFromFile(text);
+
         pageData.push({
           wordData:wordData,
           page:page
@@ -288,23 +337,33 @@ export async function createIndex(){
     }
   }
 
+  const rankData = computePageRank({
+    pageData:pageData,
+    pageSet:new Set(PAGE_LIST)
+  });
+
   removeOtherForms(pageData);
 
   for(let i=0;i<pageData.length;i++){
 
     const wordData =  parseFile(pageData[i].wordData,tokenList,tokenMap);
-      
-    if(wordData.words.length > 0){ 
-      indexData[pageData[i].page]=wordData;
+     
+    const page = pageData[i].page;
+    if(wordData.words.length > 0){
+      wordData.pageRank = rankData[page];
+      indexData[page] = wordData; 
     }
   }
 
-  console.log("Showing common words"); 
   freqCount.forEach((value,key)=>{
-    if(value>500){
-      console.log(key+":"+value);
+    if(value>1000){
+      console.log("Common word "+key+":"+value);
     }
   });
+
+  
+  delete indexData.links;
+
   return {
     "data":indexData,
     "tokens":tokenList

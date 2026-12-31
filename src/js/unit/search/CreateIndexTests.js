@@ -46,12 +46,40 @@ export class CreateIndexTests {
     assertTrue(!missingTitle,"Index is missing title");
   }
 
+  verifyPageRank(index){
+
+    const keys = Object.keys(index);
+    let missingPageRank = false;
+    
+    keys.forEach((key)=>{
+
+      const rank = index[key]?.pageRank;
+      const missing = Number.isNaN(Number.parseFloat(rank));
+      missingPageRank = missing || missingPageRank
+
+      if(missing){
+        console.log("Missing rank for page:"+key);
+      }
+    });
+
+    assertTrue(!missingPageRank,"Index is missing page rank");
+
+    console.log(index);
+    const aboutRank = index["about.html"].pageRank;
+    const searchRank = index["search/index.html"].pageRank;
+
+    const articleRank = index["articles/b26-0132.html"].pageRank;
+    assertTrue(aboutRank > articleRank, `About page has lower rank ${aboutRank}:${articleRank}`);
+    assertTrue(searchRank > articleRank, `Search page has lower rank ${searchRank}:${articleRank}`);
+  
+
+  }
+
   verifyNoDuplicateWordsDifferentForms(tokens) {
     const sorted = tokens.toSorted();
    
     let duplicate = false;
     for(let i=0;i<tokens.length-1;i++){
-
 
       if(tokens[i].endsWith("s") && !tokens[i].endsWith("ss")){
 
@@ -149,9 +177,10 @@ export class CreateIndexTests {
 
     this.verifyIgnoreDirectory(indexData,"partials");
     this.verifyTitles(indexData);
+    this.verifyPageRank(indexData);
     this.verifyTokenizeIndex(index);
     this.verifyNoDuplicateWordsDifferentForms(index.tokens);
-
+  
     assertTrue(keys.length>0,"Index is missing data");
     assertEquals(keys.length,validLinks,"Invalid links for index");
     assertTrue(wordCount>0,"No words found");
