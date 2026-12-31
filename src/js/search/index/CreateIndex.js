@@ -7,7 +7,9 @@ import {PAGE_LIST} from "./PageList.js";
 const IGNORE_LIST = ["js","partials"];
 const NAVBAR_LINKS = new Set([
   "about.html",
+  "events/decentralizedEventHosting.html",
   "search/index.html",
+  "support.html",
   "index.html"
 ]);
 

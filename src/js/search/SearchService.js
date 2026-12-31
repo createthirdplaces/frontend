@@ -6,6 +6,10 @@ export class SearchService{
     this.#searchRepository = searchRepository;
   }
 
+  getPageRank(url){
+    return this.#searchRepository.getPageRank(url);
+  }
+
   search(params){
     return this.#searchRepository.search(params);
   }
